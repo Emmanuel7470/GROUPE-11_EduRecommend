@@ -1,0 +1,36 @@
+{
+  "protocole": "top 10, mode découverte ; avec historique : split temporel à 70 % ; sans historique : 1 étudiant sur 5 traité comme nouvel inscrit",
+  "nb_etudiants": {
+    "avec_historique": 6000,
+    "sans_historique": 2734
+  },
+  "avec_historique": {
+    "pop": {
+      "precision": 0.1298,
+      "rappel": 0.1177,
+      "hit": 0.6453
+    },
+    "knn": {
+      "precision": 0.1478,
+      "rappel": 0.1282,
+      "hit": 0.7155
+    },
+    "hybrid": {
+      "precision": 0.1573,
+      "rappel": 0.1435,
+      "hit": 0.7415
+    }
+  },
+  "sans_historique": {
+    "pop": {
+      "precision": 0.8053,
+      "rappel": 0.3132,
+      "hit": 0.9956
+    },
+    "hybrid": {
+      "precision": 0.7972,
+      "rappel": 0.3102,
+      "hit": 0.9949
+    }
+  }
+}

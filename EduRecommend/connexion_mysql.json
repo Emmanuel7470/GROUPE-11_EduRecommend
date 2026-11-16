@@ -1,0 +1,10 @@
+{
+  "host": "127.0.0.1",
+  "port": 3307,
+  "user": "root",
+  "password": "root",
+  "database": "edurecommend_db_v2",
+  "table": "resources",
+  "colonne_id": "id_site",
+  "colonne_nom": "nom_fictif_ressource"
+}
