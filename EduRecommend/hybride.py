@@ -32,12 +32,17 @@ from sklearn.metrics.pairwise import cosine_similarity
 from reco_utils import (EMPTY, N_RECO, REVISION_SEEN_RATIO,
                         discovery_from_scores, revision_from_scores)
 
-__all__ = ["K", "ALPHA", "FEATURES", "fit_profiles", "encode_profile",
+__all__ = ["K", "K_COLD", "ALPHA", "FEATURES", "fit_profiles", "encode_profile",
            "hybrid_scores", "hybrid_discovery", "hybrid_revision"]
 
-K = 30         # nombre de voisins (comme le KNN user)
-ALPHA = 0.7    # poids des clics ; (1 - ALPHA) = poids du profil. Valeur retenue après mesure
-               # (split temporel 70 %, top 10) : meilleure précision et meilleur rappel vers 0,7.
+# Les trois valeurs ci-dessous ont été réglées ensemble sur un jeu de VALIDATION séparé du
+# test (regler_hyperparametres.py), pour qu'aucune ne soit choisie sur les données qui servent
+# ensuite à publier le résultat.
+K = 50         # voisins quand l'étudiant a un historique
+K_COLD = 400   # voisins quand il n'en a pas : les profils se ressemblent beaucoup entre eux,
+               # il en faut bien plus pour que le comptage des voisins soit stable
+               # (80,0 % en validation contre 79,4 % à K = 50).
+ALPHA = 0.6    # poids des clics ; (1 - ALPHA) = poids du profil.
 
 # Caractéristiques utilisées (colonnes de studentInfo) et leur poids relatif.
 # Pour en ajouter une (ex. "gender"), il suffit d'ajouter une ligne ici.
@@ -93,15 +98,18 @@ def encode_profile(profile, columns, features=FEATURES):
     return p
 
 
-def hybrid_scores(u, X, pool_idx, P, p_u, k=K, alpha=ALPHA):
+def hybrid_scores(u, X, pool_idx, P, p_u, k=None, alpha=ALPHA, k_cold=K_COLD):
     """Score hybride de TOUTES les ressources pour l'étudiant `u` (aucun masque appliqué ici).
 
     `pool_idx` : positions dans X des étudiants parmi lesquels on cherche les voisins
     `P`        : profils encodés du pool (lignes dans le même ordre que `pool_idx`)
     `p_u`      : profil encodé de l'étudiant `u` (voir encode_profile)
+    `k`        : nombre de voisins ; par défaut K avec historique, K_COLD sans
     Retourne None s'il n'y a ni historique ni profil (rien sur quoi s'appuyer)."""
     pool_idx = np.asarray(pool_idx)
     has_history = X[u].nnz > 0
+    if k is None:
+        k = K if has_history else k_cold     # les deux situations ne demandent pas le même voisinage
     profile_weight = 0.0 if p_u is None else float(np.sum(p_u))
     has_profile = profile_weight > 0 and P.shape[1] > 0
     if len(pool_idx) == 0 or not (has_history or has_profile):

@@ -12,6 +12,7 @@ Fichiers attendus dans le MÊME dossier que app.py :
   - precision_modeles.json : précisions mesurées par evaluer_modeles.py (bouton « Meilleur modèle »)
   - popularite.py, knn_users.py, hybride.py, knn_items.py, noms_ressources.py, reco_utils.py
   - base_etudiants.py : enregistre les nouveaux étudiants dans la base (inscription)
+  - base_activite.py  : garde dans la base les consultations, favoris et ressources terminées
 """
 from pathlib import Path
 import html
@@ -21,6 +22,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
+from base_activite import load_activity, record_action
 from base_etudiants import (DatabaseUnavailable, EmailAlreadyRegistered,
                             load_registered_students, register_student)
 from hybride import encode_profile, fit_profiles, hybrid_discovery, hybrid_revision, hybrid_scores
@@ -28,7 +30,7 @@ from knn_items import N_SIMILAR, fit_knn_items, similar_items
 from knn_users import fit_knn, knn_discovery, knn_revision, knn_scores
 from noms_ressources import load_resource_names, read_db_config
 from popularite import popularity_discovery, popularity_revision, popularity_scores
-from reco_utils import N_RECO, REVISION_SEEN_RATIO, build_matrix, update_student_row
+from reco_utils import REVISION_SEEN_RATIO, build_matrix, update_student_row
 
 BASE_DIR = Path(__file__).resolve().parent
 RESOURCES_CSV = BASE_DIR / "edurecommend_ressources_filtrees.csv"
@@ -210,8 +212,10 @@ def load_names(db_config, csv_exists):
 @st.cache_data(show_spinner=False, ttl=60)
 def load_registered(db_config):
     """Étudiants inscrits depuis l'application, lus dans la base : ({id_student: informations}, problème).
-    Relu au plus une fois par minute, et tout de suite après une inscription."""
-    return load_registered_students(db_config)
+    Relu au plus une fois par minute, et tout de suite après une inscription.
+    Les étudiants OULAD qui ont une activité dans la base (compte technique) n'en font pas partie."""
+    students, problem = load_registered_students(db_config)
+    return {sid: data for sid, data in students.items() if sid not in OULAD_IDS}, problem
 
 
 try:
@@ -237,6 +241,7 @@ SITE_MODULE = {rid: r["module"] for rid, r in BY_ID.items()}
 PRES_LIST = sorted({r["pres"] for r in RESOURCES})
 PRES_OPTIONS = [ALL] + PRES_LIST          # « tout l'historique » en premier, puis chaque présentation
 CLICKS["pres"] = CLICKS["id_site"].map({rid: r["pres"] for rid, r in BY_ID.items()})
+OULAD_IDS = set(CLICKS["id_student"].unique()) | {str(x) for x in STUDENT_INFO.index}
 # plus grand identifiant étudiant des fichiers : un nouvel inscrit reçoit toujours un numéro plus grand
 MAX_STUDENT_ID = max((int(x) for x in CLICKS["id_student"].unique() if x.isdigit()), default=0)
 if len(STUDENT_INFO):
@@ -307,7 +312,8 @@ def new_profile():
     return dict(name="", student_id=None, generated=False, mode="discovery", model="pop",
                 modules={"BBB"}, seen=set(), favorites=set(), completed=set(),
                 history=[], events=[], clicks={}, level="", region="", age="", gender="", imd="",
-                courses=set(), email="", saved=None, problem="")
+                courses=set(), email="", saved=None, problem="",
+                sync=None, sync_problem="")     # sync : l'activité est-elle enregistrée dans la base ?
 
 
 def real_profile(sid):
@@ -341,6 +347,52 @@ def registered_profile(sid, data):
     return p
 
 
+EVENT_LABELS = {"view": "Ressource consultée", "recommendation_click": "Ressource recommandée consultée",
+                "favorite_add": "Favori ajouté", "favorite_remove": "Favori retiré",
+                "completed": "Achèvement ajouté", "completed_remove": "Achèvement retiré"}
+
+
+def event_label(action, rid):
+    """Ligne affichée dans « Mon activité » pour une action sur la ressource `rid`."""
+    name = long_title(BY_ID[rid]) if action in ("view", "recommendation_click") else title(BY_ID[rid])
+    return f"{EVENT_LABELS[action]} · {name}"
+
+
+def restore_activity(p):
+    """Ajoute au profil `p` ce que la base a gardé des connexions précédentes : consultations,
+    favoris, ressources terminées, dernières actions. Pour un étudiant OULAD, ces consultations
+    s'ajoutent à son historique OULAD."""
+    try:
+        activity = load_activity(mysql_config(), p["student_id"])
+    except DatabaseUnavailable as exc:
+        p.update(sync=False, sync_problem=str(exc))
+        return p
+    views = {rid: n for rid, n in activity["views"].items() if rid in BY_ID}
+    for rid, n in views.items():
+        p["clicks"][rid] = p["clicks"].get(rid, 0) + n
+    p["seen"] |= set(views)
+    p["history"] = list(views) + [rid for rid in p["history"] if rid not in views]   # plus récentes d'abord
+    p["favorites"] = {rid for rid in activity["favorites"] if rid in BY_ID}
+    p["completed"] = {rid for rid in activity["completed"] if rid in BY_ID}
+    p["events"] = [event_label(action, rid) for action, rid in activity["events"] if rid in BY_ID]
+    p["sync"] = True
+    return p
+
+
+def store(rid, action):
+    """Enregistre dans la base une action de l'étudiant courant sur la ressource `rid`.
+    Si la base ne répond pas, l'application continue : l'action reste valable pour la session."""
+    s = cur()
+    if not s["sync"]:
+        return
+    r = BY_ID[rid]
+    try:
+        record_action(mysql_config(), s["student_id"], (rid, r["module"], r["pres"]), action,
+                      oulad=st.session_state.journey == "old")
+    except DatabaseUnavailable as exc:
+        s["sync"], s["sync_problem"] = False, str(exc)
+
+
 if "init" not in st.session_state:
     st.session_state.init = True
     st.session_state.view = "home"
@@ -360,26 +412,37 @@ def go(view):
     st.session_state.view = view
 
 
-def open_detail(rid):
+def open_detail(rid, from_recommendation=False):
+    """Ouvre la fiche d'une ressource : c'est une consultation, ajoutée à l'historique de l'étudiant
+    et enregistrée dans la base. from_recommendation : la fiche est ouverte depuis une recommandation."""
     if st.session_state.view != "detail":
         st.session_state.previous = st.session_state.view
+    action = "recommendation_click" if from_recommendation else "view"
     s = cur()
     s["seen"].add(rid)
     s["clicks"][rid] = s["clicks"].get(rid, 0) + 1     # alimente la matrice étudiants x ressources
     s["history"] = [rid] + [x for x in s["history"] if x != rid]
-    s["events"].insert(0, f"Ressource consultée · {long_title(BY_ID[rid])}")
+    s["events"].insert(0, event_label(action, rid))
+    store(rid, action)
     st.session_state.detail_id = rid
     st.session_state.view = "detail"
 
 
-def toggle(key, rid, label):
+def toggle(key, rid):
+    """Ajoute ou retire la ressource des favoris (key="favorites") ou des terminées (key="completed"),
+    dans la session et dans la base."""
     s = cur()
     added = rid not in s[key]
     if added:
         s[key].add(rid)
     else:
         s[key].discard(rid)
-    s["events"].insert(0, f"{label} {'ajouté' if added else 'retiré'} · {title(BY_ID[rid])}")
+    if key == "favorites":
+        action = "favorite_add" if added else "favorite_remove"
+    else:
+        action = "completed" if added else "completed_remove"
+    s["events"].insert(0, event_label(action, rid))
+    store(rid, action)
 
 
 # ----------------------------------------------------------------------------
@@ -445,16 +508,49 @@ def get_engine():
     return cache
 
 
+def beaten_on(situation, mesure, winner, loser):
+    """Vrai si `winner` devance `loser` sur cette mesure d'un écart supérieur à la marge
+    d'erreur (comparaison appariée faite par evaluer_modeles.py). Faux si l'écart tient dans
+    la marge : les deux modèles ne sont alors pas départageables."""
+    for c in MEASURES.get("comparaisons", {}).get(situation, []):
+        if c.get("mesure") == mesure and set(c["modeles"]) == {winner, loser}:
+            return c.get("gagnant") == winner
+    return False
+
+
 def best_model(has_history):
-    """Modèle dont la précision mesurée (evaluer_modeles.py) est la meilleure dans la situation de
-    l'étudiant : avec ou sans historique. Renvoie (clé du modèle, {modèle: précision}) ;
-    (None, {}) si le fichier precision_modeles.json est absent."""
+    """Meilleur modèle mesuré dans la situation de l'étudiant (avec ou sans historique).
+
+    Deux modèles séparés par moins que la marge d'erreur ne sont PAS départageables : les
+    classer sur la troisième décimale reviendrait à suivre le bruit de la mesure. On retient
+    donc d'abord ceux que personne ne bat en précision, puis on les départage au NDCG (la même
+    idée que la précision, mais une bonne recommandation compte davantage si elle est placée
+    haut dans la liste). S'ils restent à égalité, on prend le modèle le plus simple.
+
+    Renvoie (clé du modèle, {modèle: précision}, phrase expliquant le départage) ;
+    (None, {}, "") si le fichier des mesures est absent."""
     situation = "avec_historique" if has_history else "sans_historique"
     precisions = {m: v["precision"] for m, v in MEASURES.get(situation, {}).items()
                   if m in MODELS and isinstance(v, dict) and "precision" in v}
     if not precisions:
-        return None, {}
-    return max(precisions, key=precisions.get), precisions
+        return None, {}, ""
+    simplicity = ["pop", "knn", "hybrid"]          # du plus simple au plus élaboré
+    top = [m for m in precisions if not any(beaten_on(situation, "precision", o, m)
+                                            for o in precisions)]
+    noms = lambda keys: " et ".join(MODELS[m] for m in keys)
+    raison = ""
+    if len(top) > 1:                               # ex æquo en précision : on tranche au NDCG
+        better = [m for m in top if not any(beaten_on(situation, "ndcg", o, m) for o in top)]
+        if better and len(better) < len(top):
+            raison = (f"{noms(top)} ont la même précision, à la marge d'erreur près ; "
+                      f"le NDCG les départage en faveur de {noms(better)}, qui place ses bonnes "
+                      f"recommandations plus haut dans la liste.")
+            top = better
+        else:
+            raison = (f"{noms(top)} ne sont pas départageables, ni en précision ni au NDCG : "
+                      f"leurs écarts tiennent dans la marge d'erreur. Le plus simple est retenu.")
+    best = min(top, key=lambda m: simplicity.index(m) if m in simplicity else 9)
+    return best, precisions, raison
 
 
 def model_scores(model):
@@ -553,13 +649,13 @@ def render_cards(items, prefix, recommended=False, model="pop"):
                 label = "Score : " if recommended else "Popularité : "
                 st.markdown(f"**{label}{score(r, model) / 100:.2f}**".replace(".", ","))
                 st.button("Ouvrir la fiche", key=f"{prefix}_open_{r['id']}", type="primary",
-                          on_click=open_detail, args=(r["id"],))
+                          on_click=open_detail, args=(r["id"], recommended))
                 is_fav = r["id"] in cur()["favorites"]
                 is_done = r["id"] in cur()["completed"]
                 st.button("Retirer des favoris" if is_fav else "Ajouter aux favoris",
-                          key=f"{prefix}_fav_{r['id']}", on_click=toggle, args=("favorites", r["id"], "Favori"))
+                          key=f"{prefix}_fav_{r['id']}", on_click=toggle, args=("favorites", r["id"]))
                 st.button("Terminée ✓" if is_done else "Marquer comme terminé",
-                          key=f"{prefix}_done_{r['id']}", on_click=toggle, args=("completed", r["id"], "Achèvement"))
+                          key=f"{prefix}_done_{r['id']}", on_click=toggle, args=("completed", r["id"]))
                 with st.expander("Ressources similaires"):
                     render_similar(r, f"{prefix}_sim")
 
@@ -660,7 +756,7 @@ def page_access():
                             mysql_config(), profile["name"], profile["email"], modules,
                             {"region": region, "age_band": age, "highest_education": level,
                              "gender": gender, "imd_band": imd}, min_id=MAX_STUDENT_ID)
-                        profile.update(student_id=str(sid), saved=True)
+                        profile.update(student_id=str(sid), saved=True, sync=True)
                         load_registered.clear()          # le nouvel inscrit pourra se reconnecter tout de suite
                     except EmailAlreadyRegistered as exc:
                         known = f" (identifiant {exc.id_student})" if exc.id_student else ""
@@ -694,14 +790,14 @@ def page_access():
                 if sid is None:
                     st.error("Choisissez un identifiant étudiant.")
                 elif sid in known:
-                    st.session_state.profiles["old"] = real_profile(sid)
+                    st.session_state.profiles["old"] = restore_activity(real_profile(sid))
                     st.session_state.journey = "old"
                     st.session_state.pop("_engine", None)
                     go("recommendations")
                     st.rerun()
                 else:
                     # étudiant inscrit depuis l'application : son profil vient de la base, pas d'historique OULAD
-                    st.session_state.profiles["new"] = registered_profile(sid, registered[sid])
+                    st.session_state.profiles["new"] = restore_activity(registered_profile(sid, registered[sid]))
                     st.session_state.journey = "new"
                     st.session_state.pop("_engine", None)
                     go("recommendations")
@@ -758,17 +854,19 @@ def page_recommendations():
         model, name, expl = s["model"], "Modèle actif : " + MODELS[s["model"]], DESCRIPTIONS[s["model"]]
         if st.session_state.best_model:
             # « Meilleur modèle » : celui dont la précision MESURÉE est la plus haute pour cet étudiant
-            best_key, precisions = best_model(e["has_history"])
+            best_key, precisions, raison = best_model(e["has_history"])
             if best_key is None:
                 expl = ("Aucune mesure de précision disponible pour comparer les modèles. "
                         "En attendant, le modèle choisi ci-dessus est utilisé. ") + expl
             else:
                 model = best_key
-                name = "Meilleur modèle (précision mesurée) : " + MODELS[model]
+                name = "Meilleur modèle mesuré : " + MODELS[model]
                 ranking = " · ".join(f"{MODELS[m]} {100 * p:.1f} %".replace(".", ",")
                                      for m, p in sorted(precisions.items(), key=lambda x: -x[1]))
                 expl = (f"Précision des 10 premières recommandations pour un étudiant "
                         f"{'avec' if e['has_history'] else 'sans'} historique : {ranking}.")
+                if raison:
+                    expl += " " + raison
                 if not e["has_history"]:
                     expl += " Le filtrage collaboratif n'est pas comparé : sans historique, il ne recommande rien."
         if model == "knn" and e["knn"] is None:
@@ -841,9 +939,9 @@ def page_detail():
         render_similar(r, "det_sim")
         a, b = st.columns(2)
         a.button("Retirer des favoris" if r["id"] in s["favorites"] else "Ajouter aux favoris",
-                 key="det_fav", on_click=toggle, args=("favorites", r["id"], "Favori"))
+                 key="det_fav", on_click=toggle, args=("favorites", r["id"]))
         b.button("Terminée ✓" if r["id"] in s["completed"] else "Marquer comme terminé",
-                 key="det_done", on_click=toggle, args=("completed", r["id"], "Achèvement"))
+                 key="det_done", on_click=toggle, args=("completed", r["id"]))
 
 
 def page_favorites():
@@ -854,23 +952,37 @@ def page_favorites():
     render_cards(items, "fav")
 
 
+def sync_status(s):
+    """Indique si l'activité de l'étudiant est gardée dans la base de données."""
+    if s["sync"]:
+        st.caption("Votre activité est enregistrée dans la base de données : vous la retrouverez à la "
+                   "prochaine connexion.")
+    else:
+        reason = s["sync_problem"] or s["problem"] or "base de données non utilisée"
+        st.warning(f"Activité non enregistrée dans la base de données : {reason}. "
+                   "Elle sera perdue à la fin de la session.")
+
+
 def page_activity():
     s = cur()
     st.title("Mon activité")
-    st.write("Suivez vos interactions pendant cette session.")
+    st.write("Vos consultations, favoris et ressources terminées.")
     c1, c2, c3 = st.columns(3)
     c1.metric("Consultées", len(s["seen"]))
     c2.metric("Favoris", len(s["favorites"]))
     c3.metric("Terminées", len(s["completed"]))
-    st.subheader("Actions de cette session")
+    st.subheader("Dernières actions")
     with st.container(border=True):
-        for e in (s["events"][:12] or ["Aucune nouvelle action pour le moment."]):
+        for e in (s["events"][:12] or ["Aucune action pour le moment."]):
             st.write(e)
+    sync_status(s)
 
 
 def page_history():
     st.title("Historique des consultations")
-    st.write("Ressources consultées (historique OULAD puis actions de cette session).")
+    st.write("Ressources consultées. Celles ouvertes dans l’application viennent en premier, de la plus "
+             "récente à la plus ancienne.")
+    sync_status(cur())
     hist = cur()["history"]
     if not hist:
         st.info("Aucune ressource consultée.")
@@ -932,14 +1044,26 @@ def page_system():
     if MEASURES.get("avec_historique") or MEASURES.get("sans_historique"):
         st.header("Résultats mesurés")
         st.write("Mesure hors ligne (" + MEASURES.get("protocole", "top 10") + "). "
-                 "Le bouton « Meilleur modèle » retient, pour chaque situation, la précision la plus haute.")
+                 "Les cinq mesures sont celles de la table model_evaluations de la base.")
         pct = lambda v: f"{100 * v:.1f} %".replace(".", ",")
         rows = [{"Situation": label, "Modèle": MODELS[m], "Précision@10": pct(v["precision"]),
-                 "Rappel@10": pct(v["rappel"]), "Au moins 1 bonne reco": pct(v["hit"])}
+                 "Rappel@10": pct(v["rappel"]), "NDCG@10": pct(v.get("ndcg", 0)),
+                 "Au moins 1 bonne reco": pct(v["hit"]),
+                 "Couverture du catalogue": pct(v.get("couverture", 0))}
                 for key, label in (("avec_historique", "Étudiant avec historique"),
                                    ("sans_historique", "Nouvel inscrit (sans historique)"))
                 for m, v in sorted(MEASURES.get(key, {}).items(), key=lambda x: -x[1]["precision"]) if m in MODELS]
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        ecarts = [c for situation in ("avec_historique", "sans_historique")
+                  for c in MEASURES.get("comparaisons", {}).get(situation, [])]
+        if ecarts:
+            st.caption("Deux modèles séparés par moins que la marge d'erreur ne sont pas "
+                       "départageables. Écarts mesurés sur les mêmes étudiants : "
+                       + " · ".join(f"{MODELS[c['modeles'][0]]} − {MODELS[c['modeles'][1]]} "
+                                    f"{100 * c['ecart']:+.2f} ± {100 * c['marge_95']:.2f} pt "
+                                    f"({c['mesure']})".replace(".", ",")
+                                    for c in ecarts if c.get("gagnant") is None)
+                       + (" — les autres écarts dépassent la marge." if any(c.get("gagnant") for c in ecarts) else ""))
     st.header("Comment évaluer les recommandations ?")
     st.write("Définition des métriques usuelles pour évaluer un système de recommandation.")
     metrics = [

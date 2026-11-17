@@ -27,6 +27,20 @@ def build_matrix(df, student_index, site_index):
     return csr_matrix((vals, (rows, cols)), shape=(len(student_index), len(site_index)))
 
 
+def student_split(students, pres, share=0.20, seed_base=20261117):
+    """Partage REPRODUCTIBLE des étudiants d'une présentation en deux groupes disjoints,
+    chacun de `share` des étudiants : (validation, test).
+
+    Le réglage de K et d'ALPHA se fait sur le premier groupe, la mesure publiée sur le second.
+    Les deux scripts appellent cette même fonction, pour qu'un étudiant ne serve jamais à la
+    fois à choisir un réglage et à le juger. La graine dépend de la présentation, donc le
+    partage est le même à chaque lancement."""
+    rng = np.random.default_rng(seed_base + int.from_bytes(pres.encode(), "big") % 100000)
+    shuffled = [int(x) for x in rng.permutation(sorted(students))]
+    n = int(len(shuffled) * share)
+    return set(shuffled[:n]), set(shuffled[n:2 * n])
+
+
 def update_student_row(X, u, clicks):
     """Copie de X dont la ligne de l'étudiant `u` est remplacée par ses clics actuels.
     `clicks` : dictionnaire position de la ressource -> nombre de clics.

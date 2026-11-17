@@ -22,7 +22,9 @@ from reco_utils import (EMPTY, N_RECO, REVISION_SEEN_RATIO,
 
 __all__ = ["K", "fit_knn", "knn_scores", "knn_discovery", "knn_revision"]
 
-K = 30    # nombre de voisins
+K = 800   # nombre de voisins. Réglé sur un jeu de validation séparé du test
+          # (regler_hyperparametres.py) : 8,42 % contre 8,08 % à K = 30.
+          # Un grand voisinage convient ici car la similarité pondère déjà chaque voisin.
 
 
 def fit_knn(X, pool_idx):

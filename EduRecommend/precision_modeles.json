@@ -8,29 +8,161 @@
     "pop": {
       "precision": 0.1298,
       "rappel": 0.1177,
-      "hit": 0.6453
+      "hit": 0.6453,
+      "ndcg": 0.1507,
+      "couverture": 0.2224
     },
     "knn": {
-      "precision": 0.1478,
-      "rappel": 0.1282,
-      "hit": 0.7155
+      "precision": 0.1581,
+      "rappel": 0.1486,
+      "hit": 0.7513,
+      "ndcg": 0.2019,
+      "couverture": 0.2263
     },
     "hybrid": {
       "precision": 0.1573,
-      "rappel": 0.1435,
-      "hit": 0.7415
+      "rappel": 0.1466,
+      "hit": 0.7487,
+      "ndcg": 0.1949,
+      "couverture": 0.2558
     }
   },
   "sans_historique": {
     "pop": {
       "precision": 0.8053,
       "rappel": 0.3132,
-      "hit": 0.9956
+      "hit": 0.9956,
+      "ndcg": 0.8593,
+      "couverture": 0.0239
     },
     "hybrid": {
-      "precision": 0.7972,
-      "rappel": 0.3102,
-      "hit": 0.9949
+      "precision": 0.8059,
+      "rappel": 0.314,
+      "hit": 0.9956,
+      "ndcg": 0.8599,
+      "couverture": 0.0337
     }
+  },
+  "par_presentation": {
+    "avec_historique": {
+      "hybrid": {
+        "2013B": 0.1468,
+        "2013J": 0.1797,
+        "2014B": 0.1593,
+        "2014J": 0.1434
+      },
+      "knn": {
+        "2013B": 0.1457,
+        "2013J": 0.1849,
+        "2014B": 0.1541,
+        "2014J": 0.1477
+      },
+      "pop": {
+        "2013B": 0.1291,
+        "2013J": 0.1443,
+        "2014B": 0.1149,
+        "2014J": 0.1309
+      }
+    },
+    "sans_historique": {
+      "hybrid": {
+        "2013B": 0.8586,
+        "2013J": 0.7862,
+        "2014B": 0.765,
+        "2014J": 0.7901
+      },
+      "pop": {
+        "2013B": 0.8599,
+        "2013J": 0.7847,
+        "2014B": 0.7633,
+        "2014J": 0.789
+      }
+    }
+  },
+  "comparaisons": {
+    "avec_historique": [
+      {
+        "mesure": "precision",
+        "modeles": [
+          "hybrid",
+          "knn"
+        ],
+        "ecart": -0.0008,
+        "marge_95": 0.0016,
+        "gagnant": null
+      },
+      {
+        "mesure": "precision",
+        "modeles": [
+          "hybrid",
+          "pop"
+        ],
+        "ecart": 0.0275,
+        "marge_95": 0.0021,
+        "gagnant": "hybrid"
+      },
+      {
+        "mesure": "precision",
+        "modeles": [
+          "knn",
+          "pop"
+        ],
+        "ecart": 0.0283,
+        "marge_95": 0.0017,
+        "gagnant": "knn"
+      },
+      {
+        "mesure": "ndcg",
+        "modeles": [
+          "hybrid",
+          "knn"
+        ],
+        "ecart": -0.0071,
+        "marge_95": 0.0018,
+        "gagnant": "knn"
+      },
+      {
+        "mesure": "ndcg",
+        "modeles": [
+          "hybrid",
+          "pop"
+        ],
+        "ecart": 0.0442,
+        "marge_95": 0.0026,
+        "gagnant": "hybrid"
+      },
+      {
+        "mesure": "ndcg",
+        "modeles": [
+          "knn",
+          "pop"
+        ],
+        "ecart": 0.0512,
+        "marge_95": 0.0026,
+        "gagnant": "knn"
+      }
+    ],
+    "sans_historique": [
+      {
+        "mesure": "precision",
+        "modeles": [
+          "hybrid",
+          "pop"
+        ],
+        "ecart": 0.0006,
+        "marge_95": 0.0018,
+        "gagnant": null
+      },
+      {
+        "mesure": "ndcg",
+        "modeles": [
+          "hybrid",
+          "pop"
+        ],
+        "ecart": 0.0007,
+        "marge_95": 0.0015,
+        "gagnant": null
+      }
+    ]
   }
 }

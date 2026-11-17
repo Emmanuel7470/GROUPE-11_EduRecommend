@@ -1,0 +1,339 @@
+{
+  "avec_historique_knn_grille": [
+    {
+      "K": 800,
+      "ALPHA": 0.0,
+      "precision_validation": 0.0842
+    },
+    {
+      "K": 1600,
+      "ALPHA": 0.0,
+      "precision_validation": 0.0826
+    },
+    {
+      "K": 400,
+      "ALPHA": 0.0,
+      "precision_validation": 0.0822
+    },
+    {
+      "K": 200,
+      "ALPHA": 0.0,
+      "precision_validation": 0.0812
+    },
+    {
+      "K": 50,
+      "ALPHA": 0.0,
+      "precision_validation": 0.0811
+    },
+    {
+      "K": 30,
+      "ALPHA": 0.0,
+      "precision_validation": 0.0808
+    },
+    {
+      "K": 100,
+      "ALPHA": 0.0,
+      "precision_validation": 0.0804
+    }
+  ],
+  "avec_historique_knn": {
+    "K": 800,
+    "ALPHA": null,
+    "precision_validation": 0.0842,
+    "meilleur_brut": {
+      "K": 800,
+      "ALPHA": null,
+      "precision_validation": 0.0842
+    }
+  },
+  "avec_historique_hybrid_grille": [
+    {
+      "K": 50,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0862
+    },
+    {
+      "K": 30,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0854
+    },
+    {
+      "K": 50,
+      "ALPHA": 0.5,
+      "precision_validation": 0.0853
+    },
+    {
+      "K": 100,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0852
+    },
+    {
+      "K": 100,
+      "ALPHA": 0.7,
+      "precision_validation": 0.0852
+    },
+    {
+      "K": 100,
+      "ALPHA": 0.5,
+      "precision_validation": 0.0852
+    },
+    {
+      "K": 200,
+      "ALPHA": 0.7,
+      "precision_validation": 0.0851
+    },
+    {
+      "K": 50,
+      "ALPHA": 0.7,
+      "precision_validation": 0.0849
+    },
+    {
+      "K": 30,
+      "ALPHA": 0.7,
+      "precision_validation": 0.0848
+    },
+    {
+      "K": 400,
+      "ALPHA": 0.7,
+      "precision_validation": 0.0848
+    },
+    {
+      "K": 200,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0847
+    },
+    {
+      "K": 400,
+      "ALPHA": 0.8,
+      "precision_validation": 0.0846
+    },
+    {
+      "K": 400,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0845
+    },
+    {
+      "K": 400,
+      "ALPHA": 0.5,
+      "precision_validation": 0.0844
+    },
+    {
+      "K": 800,
+      "ALPHA": 0.8,
+      "precision_validation": 0.0844
+    },
+    {
+      "K": 800,
+      "ALPHA": 0.9,
+      "precision_validation": 0.0843
+    },
+    {
+      "K": 200,
+      "ALPHA": 0.5,
+      "precision_validation": 0.0843
+    },
+    {
+      "K": 800,
+      "ALPHA": 1.0,
+      "precision_validation": 0.0842
+    },
+    {
+      "K": 30,
+      "ALPHA": 0.5,
+      "precision_validation": 0.0841
+    },
+    {
+      "K": 800,
+      "ALPHA": 0.7,
+      "precision_validation": 0.084
+    },
+    {
+      "K": 800,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0839
+    },
+    {
+      "K": 200,
+      "ALPHA": 0.8,
+      "precision_validation": 0.0839
+    },
+    {
+      "K": 100,
+      "ALPHA": 0.8,
+      "precision_validation": 0.0836
+    },
+    {
+      "K": 800,
+      "ALPHA": 0.5,
+      "precision_validation": 0.0833
+    },
+    {
+      "K": 50,
+      "ALPHA": 0.8,
+      "precision_validation": 0.0832
+    },
+    {
+      "K": 400,
+      "ALPHA": 0.9,
+      "precision_validation": 0.0832
+    },
+    {
+      "K": 1600,
+      "ALPHA": 0.5,
+      "precision_validation": 0.083
+    },
+    {
+      "K": 1600,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0829
+    },
+    {
+      "K": 1600,
+      "ALPHA": 0.7,
+      "precision_validation": 0.0826
+    },
+    {
+      "K": 1600,
+      "ALPHA": 0.8,
+      "precision_validation": 0.0826
+    },
+    {
+      "K": 1600,
+      "ALPHA": 1.0,
+      "precision_validation": 0.0826
+    },
+    {
+      "K": 1600,
+      "ALPHA": 0.9,
+      "precision_validation": 0.0825
+    },
+    {
+      "K": 30,
+      "ALPHA": 0.8,
+      "precision_validation": 0.0823
+    },
+    {
+      "K": 400,
+      "ALPHA": 1.0,
+      "precision_validation": 0.0822
+    },
+    {
+      "K": 200,
+      "ALPHA": 0.9,
+      "precision_validation": 0.082
+    },
+    {
+      "K": 200,
+      "ALPHA": 1.0,
+      "precision_validation": 0.0812
+    },
+    {
+      "K": 50,
+      "ALPHA": 1.0,
+      "precision_validation": 0.0811
+    },
+    {
+      "K": 50,
+      "ALPHA": 0.9,
+      "precision_validation": 0.081
+    },
+    {
+      "K": 100,
+      "ALPHA": 0.9,
+      "precision_validation": 0.0809
+    },
+    {
+      "K": 30,
+      "ALPHA": 0.9,
+      "precision_validation": 0.0809
+    },
+    {
+      "K": 30,
+      "ALPHA": 1.0,
+      "precision_validation": 0.0808
+    },
+    {
+      "K": 100,
+      "ALPHA": 1.0,
+      "precision_validation": 0.0804
+    }
+  ],
+  "avec_historique_hybrid": {
+    "K": 50,
+    "ALPHA": 0.6,
+    "precision_validation": 0.0862,
+    "meilleur_brut": {
+      "K": 50,
+      "ALPHA": 0.6,
+      "precision_validation": 0.0862
+    }
+  },
+  "sans_historique_hybrid_grille": [
+    {
+      "K": 400,
+      "ALPHA": 0.0,
+      "precision_validation": 0.8002
+    },
+    {
+      "K": 800,
+      "ALPHA": 0.0,
+      "precision_validation": 0.8
+    },
+    {
+      "K": 200,
+      "ALPHA": 0.0,
+      "precision_validation": 0.7995
+    },
+    {
+      "K": 1600,
+      "ALPHA": 0.0,
+      "precision_validation": 0.7987
+    },
+    {
+      "K": 100,
+      "ALPHA": 0.0,
+      "precision_validation": 0.7963
+    },
+    {
+      "K": 50,
+      "ALPHA": 0.0,
+      "precision_validation": 0.7937
+    },
+    {
+      "K": 30,
+      "ALPHA": 0.0,
+      "precision_validation": 0.7927
+    }
+  ],
+  "sans_historique_hybrid": {
+    "K": 400,
+    "ALPHA": null,
+    "precision_validation": 0.8002,
+    "meilleur_brut": {
+      "K": 400,
+      "ALPHA": null,
+      "precision_validation": 0.8002
+    }
+  },
+  "protocole": "réglage sur validation séparée : avec historique, apprentissage sur les clics jusqu'à 55 % et validation entre 55 % et 70 % (le test, au-delà, n'est pas utilisé) ; sans historique, un groupe d'étudiants distinct de celui du test",
+  "grilles": {
+    "K": [
+      30,
+      50,
+      100,
+      200,
+      400,
+      800,
+      1600
+    ],
+    "ALPHA": [
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9,
+      1.0
+    ]
+  },
+  "regle": "parmi les réglages dont l'écart au meilleur est inférieur à une erreur-type (écarts appariés), on retient le plus petit K, et l'ALPHA le plus proche de 0,7"
+}

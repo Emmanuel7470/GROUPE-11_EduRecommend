@@ -13,10 +13,16 @@ Deux situations sont mesurées, car le meilleur modèle n'est pas le même :
    n'avaient jamais cliqué ; on compare les 10 recommandations à tout ce qu'ils ont réellement
    consulté. Le KNN user n'est pas évalué ici : sans historique, il ne recommande rien.
 
-Mesures (moyenne sur les étudiants) :
-    precision : part des 10 recommandations qui étaient de bonnes recommandations
-    rappel    : part des ressources à retrouver que la liste a effectivement retrouvées
-    hit       : part des étudiants ayant reçu au moins une bonne recommandation
+Mesures : les cinq colonnes de la table model_evaluations de la base.
+    precision   : part des 10 recommandations qui étaient de bonnes recommandations
+    rappel      : part des ressources à retrouver que la liste a effectivement retrouvées
+    hit         : part des étudiants ayant reçu au moins une bonne recommandation
+    ndcg        : comme la précision, mais une bonne recommandation compte d'autant plus
+                  qu'elle est placée haut dans la liste (position 1 vaut 1, position 10 vaut 0,29)
+    couverture  : part du catalogue que le modèle recommande au moins une fois à quelqu'un.
+                  Ce n'est pas une moyenne par étudiant : elle se calcule sur tout le monde à la
+                  fois. Une couverture basse signale un modèle qui propose toujours la même chose.
+Les quatre premières sont des moyennes sur les étudiants.
 
 Ici seulement, on se place volontairement « dans le passé » pour pouvoir vérifier les
 recommandations. L'application, elle, utilise tout l'historique.
@@ -43,9 +49,15 @@ rng = np.random.default_rng(0)      # graine fixe : on retrouve les mêmes chiff
 
 
 def measure(recommended, expected):
-    """(precision, rappel, hit) d'une liste de positions recommandées face aux positions attendues."""
-    hits = len(expected & set(int(i) for i in recommended))
-    return hits / N, hits / len(expected), float(hits > 0)
+    """(precision, rappel, hit, ndcg) d'une liste ORDONNÉE de positions recommandées,
+    face aux positions attendues. L'ordre ne compte que pour le ndcg."""
+    good = [1.0 if int(i) in expected else 0.0 for i in recommended]
+    hits = sum(good)
+    # NDCG : chaque bonne recommandation rapporte 1 / log2(rang + 1), donc moins si elle est
+    # placée bas. On divise par le meilleur score possible (toutes les bonnes en tête).
+    dcg = sum(g / np.log2(rank + 2) for rank, g in enumerate(good))
+    idcg = sum(1.0 / np.log2(rank + 2) for rank in range(min(N, len(expected))))
+    return hits / N, hits / len(expected), float(hits > 0), (dcg / idcg if idcg else 0.0)
 
 
 def main():
@@ -56,11 +68,15 @@ def main():
     info = info[info["code_module"].isin(MODULES)].sort_values("code_presentation")
     module_of = cat.set_index("id_site")["code_module"]
 
-    rows = []           # une ligne par (situation, modèle, étudiant)
+    rows = []           # une ligne par (situation, modèle, étudiant) : l'identifiant permet
+                        # de comparer deux modèles SUR LES MÊMES étudiants (écarts appariés)
+    recommandees = {}   # (situation, modèle) -> ressources recommandées au moins une fois
+    taille_catalogue = 0
     for pres, c in clicks.groupby("code_presentation"):
         sites = np.array(sorted(cat[cat["code_presentation"] == pres]["id_site"]))
         site_index = {int(s): i for i, s in enumerate(sites)}
         site_modules = module_of.loc[sites].to_numpy()
+        taille_catalogue += len(sites)
         profiles = info[info["code_presentation"] == pres].drop_duplicates("id_student").set_index("id_student")
 
         def profile_of(student):
@@ -97,7 +113,9 @@ def main():
             }
             for model, sc in scores.items():
                 rec = [] if sc is None else discovery_from_scores(u, X, sc, N, allowed)
-                rows.append(("avec_historique", model, *measure(rec, expected)))
+                rows.append(("avec_historique", model, f"{pres}-{s}", *measure(rec, expected)))
+                recommandees.setdefault(("avec_historique", model), set()).update(
+                    (pres, int(i)) for i in rec)
 
         # ---------------- 2) SANS HISTORIQUE : étudiants traités comme des nouveaux inscrits ----------------
         all_students = sorted(c["id_student"].unique())
@@ -120,11 +138,17 @@ def main():
             }
             for model, sc in scores.items():
                 rec = [] if sc is None else discovery_from_scores(new_row, X_new, sc, N, allowed)
-                rows.append(("sans_historique", model, *measure(rec, expected)))
+                rows.append(("sans_historique", model, f"{pres}-{s}", *measure(rec, expected)))
+                recommandees.setdefault(("sans_historique", model), set()).update(
+                    (pres, int(i)) for i in rec)
         print(f"présentation {pres} : {len(users)} étudiants évalués")
 
-    results = pd.DataFrame(rows, columns=["situation", "modele", "precision", "rappel", "hit"])
-    table = results.groupby(["situation", "modele"], sort=False)[["precision", "rappel", "hit"]].mean().round(4)
+    results = pd.DataFrame(rows, columns=["situation", "modele", "etudiant",
+                                          "precision", "rappel", "hit", "ndcg"])
+    table = results.groupby(["situation", "modele"], sort=False)[
+        ["precision", "rappel", "hit", "ndcg"]].mean().round(4)
+    table["couverture"] = [round(len(recommandees.get(idx, ())) / taille_catalogue, 4)
+                           for idx in table.index]
     print("\n", table.to_string())
 
     out = {"protocole": f"top {N}, mode découverte ; avec historique : split temporel à {int(TRAIN_SHARE * 100)} % ; "
@@ -133,6 +157,34 @@ def main():
                                                    // results.groupby("situation")["modele"].nunique()).items()}}
     for (situation, model), r in table.iterrows():
         out.setdefault(situation, {})[model] = {k: float(v) for k, v in r.items()}
+
+    # ---- détail par présentation, pour vérifier que le classement ne tient pas à une seule
+    results["presentation"] = results["etudiant"].str.split("-").str[0]
+    par_pres = results.groupby(["situation", "modele", "presentation"])["precision"].mean().round(4)
+    out["par_presentation"] = {}
+    for (situation, model, pres), value in par_pres.items():
+        out["par_presentation"].setdefault(situation, {}).setdefault(model, {})[pres] = float(value)
+
+    # ---- départager les modèles : écart entre deux modèles sur les MÊMES étudiants.
+    # Sans cela on classerait des modèles séparés par moins que l'incertitude de la mesure.
+    print("\n écarts entre modèles (mêmes étudiants, marge à 95 %)")
+    out["comparaisons"] = {}
+    for mesure in ("precision", "ndcg"):
+        for situation in results["situation"].unique():
+            wide = results[results.situation == situation].pivot(index="etudiant", columns="modele",
+                                                                 values=mesure)
+            models = list(wide.columns)
+            for i, a in enumerate(models):
+                for b in models[i + 1:]:
+                    d = wide[a] - wide[b]
+                    marge = 1.96 * d.std(ddof=1) / len(d) ** 0.5
+                    gagnant = a if d.mean() > marge else (b if -d.mean() > marge else None)
+                    out["comparaisons"].setdefault(situation, []).append(
+                        {"mesure": mesure, "modeles": [a, b], "ecart": round(float(d.mean()), 4),
+                         "marge_95": round(float(marge), 4), "gagnant": gagnant})
+                    verdict = f"{gagnant} devant" if gagnant else "ÉGALITÉ (non départageables)"
+                    print(f"   {mesure:9} {situation:16} {a:>6} - {b:<6} : {100 * d.mean():+.2f} "
+                          f"± {100 * marge:.2f} points  ->  {verdict}")
     (BASE_DIR / "precision_modeles.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print("\nRésultats enregistrés dans precision_modeles.json")
 
