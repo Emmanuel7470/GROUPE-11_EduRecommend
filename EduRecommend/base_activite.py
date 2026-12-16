@@ -16,6 +16,9 @@ student_profiles.id_student :
   - étudiant OULAD : il n'a pas de compte au départ. Un compte technique est créé à sa première
     action (nom « Étudiant OULAD <id> », email oulad-<id>@edurecommend.invalid, sans profil : son
     profil reste celui des données OULAD).
+    Ces comptes sont des comptes de DÉMONSTRATION : leurs
+    consultations sont gardées ici pour eux, mais n'entrent pas dans la matrice partagée
+    (voir base_contenu.load_shared_clicks) et ne changent donc pas les recommandations des autres.
 
 Les clics OULAD d'origine ne sont jamais modifiés : l'activité faite dans l'application s'y AJOUTE.
 
@@ -30,29 +33,14 @@ Fonctions à appeler :
         oulad    : True pour un étudiant OULAD (autorise la création de son compte technique)
     Les deux lèvent DatabaseUnavailable si la base ne répond pas (le message dit pourquoi).
 """
-from base_etudiants import DatabaseUnavailable, _connect, _ensure_columns, _profile_columns
+from base_etudiants import (OULAD_EMAIL_DOMAIN, DatabaseUnavailable, _connect, _ensure_columns,
+                            _profile_columns, account_id)
 
 __all__ = ["load_activity", "record_action", "VIEW_ACTIONS", "OULAD_EMAIL_DOMAIN"]
 
 VIEW_ACTIONS = ("view", "recommendation_click")      # les deux types d'action qui sont une consultation
 LOGGED_ACTIONS = VIEW_ACTIONS + ("favorite_add", "favorite_remove", "completed")
-OULAD_EMAIL_DOMAIN = "@edurecommend.invalid"         # email des comptes techniques (domaine qui n'existe pas)
 N_EVENTS = 12                                        # nombre de dernières actions relues
-
-
-def _user_id(conn, id_student, create_oulad=False):
-    """Numéro de compte (app_users.id) de l'étudiant ; None s'il n'en a pas.
-    create_oulad=True : crée le compte technique d'un étudiant OULAD s'il n'existe pas encore."""
-    cur = conn.cursor()
-    cur.execute("SELECT user_id FROM student_profiles WHERE id_student = %s", (id_student,))
-    row = cur.fetchone()
-    if row is None and create_oulad:
-        cur.execute("INSERT INTO app_users (full_name, email, password_hash, role) VALUES (%s, %s, '', 'student')",
-                    (f"Étudiant OULAD {id_student}", f"oulad-{id_student}{OULAD_EMAIL_DOMAIN}"))
-        row = (cur.lastrowid,)
-        cur.execute("INSERT INTO student_profiles (user_id, id_student) VALUES (%s, %s)", (row[0], id_student))
-    cur.close()
-    return None if row is None else row[0]
 
 
 def _empty():
@@ -66,7 +54,7 @@ def load_activity(db_config, id_student):
     try:
         if "id_student" not in _profile_columns(conn):
             return _empty()             # base importée avant les inscriptions : personne n'a d'activité
-        user_id = _user_id(conn, int(id_student))
+        user_id = account_id(conn, int(id_student))
         if user_id is None:
             return _empty()
         cur = conn.cursor()
@@ -101,7 +89,7 @@ def record_action(db_config, id_student, resource, action, oulad=False):
     conn = _connect(db_config)
     try:
         _ensure_columns(conn)
-        user_id = _user_id(conn, int(id_student), create_oulad=oulad)
+        user_id = account_id(conn, int(id_student), create_oulad=oulad)
         if user_id is None:
             raise DatabaseUnavailable(f"l'étudiant {id_student} n'a pas de compte dans la base")
         cur = conn.cursor()

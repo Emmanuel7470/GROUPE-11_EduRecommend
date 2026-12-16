@@ -4,16 +4,20 @@ Pourquoi : K et ALPHA doivent être choisis sur des données qui ne servent pas 
 le résultat, sinon on juge un réglage sur ce qui l'a produit. Ce script met donc en place
 un troisième jeu de données, et n'utilise JAMAIS le test.
 
-1. AVEC HISTORIQUE — découpage temporel emboîté, par module et par présentation :
-       clics <= 55 %          apprentissage de validation
-       55 % < clics <= 70 %   validation (ce qu'on cherche à prédire ici)
-       clics > 70 %           TEST, jamais touché par ce script
+Comme evaluer_modeles.py, ce fichier ne connaît pas OULAD : regler() reçoit les trois tableaux
+au format standard (voir donnees_oulad.py) et ses réglages en paramètres ; seul le bloc du bas
+charge OULAD.
+
+1. AVEC HISTORIQUE — découpage temporel emboîté, par groupe (module) et par période :
+       interactions <= 55 %          apprentissage de validation
+       55 % < interactions <= 70 %   validation (ce qu'on cherche à prédire ici)
+       interactions > 70 %           TEST, jamais touché par ce script
    La période de validation est entièrement AVANT celle du test, comme un réglage fait
    aujourd'hui sur le passé pour être appliqué demain.
 
 2. SANS HISTORIQUE — partage des étudiants en trois groupes tirés au hasard :
        VALIDATION 20 %   réglage       (pool = les 80 % restants)
-       TEST       20 %   jamais touché (pool = les 80 % restants)
+       TEST       20 %   (pool = les 80 % restants)
        RESTE      60 %   toujours dans le pool
    Les deux situations ont donc le même pool de 80 %, comme dans l'évaluation officielle.
 
@@ -26,7 +30,6 @@ Lancer avec :  python regler_hyperparametres.py        (environ 10 minutes)
 Résultat     :  reglages_valides.json
 """
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -38,16 +41,11 @@ from hybride import encode_profile, fit_profiles, hybrid_scores
 from knn_users import fit_knn, knn_scores
 from reco_utils import build_matrix, discovery_from_scores
 
-BASE_DIR = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
-MODULES = ["BBB", "DDD", "FFF"]
-N = 10                      # taille de la liste recommandée
-VALID_SHARE = 0.55          # fin de l'apprentissage de validation
-TRAIN_SHARE = 0.70          # fin de l'apprentissage du test (frontière à ne pas franchir)
-HELD_OUT_SHARE = 0.20       # part des étudiants « nouveaux inscrits », pour la validation ET pour le test
-SAMPLE = 1500             # étudiants de validation par présentation (comme l'évaluation officielle)
+__all__ = ["regler", "K_GRID", "ALPHA_GRID"]
+
 K_GRID = [30, 50, 100, 200, 400, 800, 1600]
 ALPHA_GRID = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
-rng = np.random.default_rng(0)
+TOUT = "tout"               # période unique quand les ressources n'ont pas de colonne periode
 
 
 # ---------------------------------------------------------------- scores, recalculés une fois
@@ -104,16 +102,17 @@ def hybrid_at(u, pool_idx, sim_clicks, sim_profile, has_history, XT, XT_bin, k, 
 
 
 # ---------------------------------------------------------------- contrôle de fidélité
-def verifier_fidelite(u, X, nn, pool_idx, P, p_u, XT, XT_bin):
+def verifier_fidelite(u, X, nn, pool_idx, P, p_u, XT, XT_bin, k_grid):
     """Les scores recalculés sont-ils exactement ceux des modèles ? (écart maximal attendu : ~1e-15)"""
     worst = 0.0
-    for k in (30, 200):
+    ks = sorted({k_grid[0], k_grid[len(k_grid) // 2]})
+    for k in ks:
         ind, sims = knn_sims(u, X, nn, pool_idx, k)
         mine = None if ind is None else scores_from_weights(XT, ind[:k], sims[:k])
         theirs = knn_scores(u, X, nn, pool_idx, k=k)
         worst = max(worst, 0.0 if mine is None and theirs is None else np.abs(mine - theirs).max())
     sc, sp, hh = hybrid_sims(u, X, pool_idx, P, p_u)
-    for k in (30, 200):
+    for k in ks:
         for alpha in (0.5, 0.7, 1.0):
             mine = hybrid_at(u, pool_idx, sc, sp, hh, XT, XT_bin, k, alpha)
             theirs = hybrid_scores(u, X, pool_idx, P, p_u, k=k, alpha=alpha)
@@ -122,96 +121,115 @@ def verifier_fidelite(u, X, nn, pool_idx, P, p_u, XT, XT_bin):
 
 
 # ---------------------------------------------------------------- la validation
-def main():
-    cat = pd.read_csv(BASE_DIR / "edurecommend_ressources_filtrees.csv")
-    clicks = pd.read_csv(BASE_DIR / "edurecommend_clics_filtres.csv")
-    clicks = clicks[clicks["id_site"].isin(cat["id_site"])]
-    info = pd.read_excel(BASE_DIR / "edurecommend_caracteristiques_etudiants.xlsx")
-    info = info[info["code_module"].isin(MODULES)].sort_values("code_presentation")
-    module_of = cat.set_index("id_site")["code_module"]
-    k_max = max(K_GRID)
+def regler(interactions, ressources, etudiants=None, caracteristiques=None, *,
+           groupes=None, periodes=None, part_validation=0.55, part_apprentissage=0.70,
+           part_nouveaux=0.20, n=10, echantillon=1500, k_grid=K_GRID, alpha_grid=ALPHA_GRID,
+           graine=0, transformation=np.log1p, bavard=True):
+    """Choisit K (KNN, hybride) et ALPHA (hybride) sur la validation. Renvoie le dictionnaire
+    écrit dans reglages_valides.json. 
+    part_validation = fin de l'apprentissage de validation, part_apprentissage = début du test."""
+    rng = np.random.default_rng(graine)
+    afficher = print if bavard else (lambda *a, **k: None)
+    N, VALID_SHARE, TRAIN_SHARE = n, part_validation, part_apprentissage
+    HELD_OUT_SHARE, SAMPLE, K_GRID_, ALPHA_GRID_ = part_nouveaux, echantillon, list(k_grid), list(alpha_grid)
+    cat = ressources.copy()
+    if "periode" not in cat.columns:
+        cat["periode"] = TOUT
+    if groupes is not None:
+        cat = cat[cat["groupe"].isin(groupes)]
+    if periodes is not None:
+        cat = cat[cat["periode"].isin(periodes)]
+    module_of = cat.set_index("id_ressource")["groupe"]
+    clicks = interactions[interactions["id_ressource"].isin(cat["id_ressource"])].copy()
+    clicks["groupe"] = clicks["id_ressource"].map(module_of)
+    clicks["periode"] = clicks["id_ressource"].map(cat.set_index("id_ressource")["periode"])
+    info = etudiants if etudiants is not None else pd.DataFrame(columns=["id_etudiant"])
+    k_max = max(K_GRID_)
     rows, checked = [], []
 
-    for pres, c in clicks.groupby("code_presentation"):
-        sites = np.array(sorted(cat[cat["code_presentation"] == pres]["id_site"]))
+    for pres, c in clicks.groupby("periode"):
+        sites = np.array(sorted(cat[cat["periode"] == pres]["id_ressource"]))
         site_index = {int(s): i for i, s in enumerate(sites)}
         site_modules = module_of.loc[sites].to_numpy()
-        profiles = info[info["code_presentation"] == pres].drop_duplicates("id_student").set_index("id_student")
+        info_p = info[info["periode"] == pres] if "periode" in info.columns else info
+        profiles = info_p.drop_duplicates("id_etudiant").set_index("id_etudiant")
 
         def profile_of(student, columns):
-            return encode_profile(profiles.loc[student].to_dict() if student in profiles.index else {}, columns)
+            return encode_profile(profiles.loc[student].to_dict() if student in profiles.index else {},
+                                  columns, caracteristiques)
 
         def allowed_for(seen_sites):
             return np.isin(site_modules, list({module_of[s] for s in seen_sites}))
 
         # ---------- 1) AVEC HISTORIQUE : apprendre sur 0-55 %, valider sur 55-70 %
-        cut_v = c.groupby("code_module")["date"].transform(lambda d: d.quantile(VALID_SHARE))
-        cut_t = c.groupby("code_module")["date"].transform(lambda d: d.quantile(TRAIN_SHARE))
+        cut_v = c.groupby("groupe")["date"].transform(lambda d: d.quantile(VALID_SHARE))
+        cut_t = c.groupby("groupe")["date"].transform(lambda d: d.quantile(TRAIN_SHARE))
         train, valid = c[c["date"] <= cut_v], c[(c["date"] > cut_v) & (c["date"] <= cut_t)]
-        students = sorted(train["id_student"].unique())
+        students = sorted(train["id_etudiant"].unique())
         student_index = {s: i for i, s in enumerate(students)}
-        X = build_matrix(train, student_index, site_index)
+        X = build_matrix(train, student_index, site_index, transformation)
         pool_idx = np.arange(len(students))
         nn = fit_knn(X, pool_idx)
-        P, columns = fit_profiles(profiles, students)
+        P, columns = fit_profiles(profiles, students, caracteristiques)
         XT = X[pool_idx].T.tocsr()
         XT_bin = (X[pool_idx] > 0).astype(float).T.tocsr()
 
-        seen = train.groupby("id_student")["id_site"].agg(set)
-        future = valid.groupby("id_student")["id_site"].agg(set)
+        seen = train.groupby("id_etudiant")["id_ressource"].agg(set)
+        future = valid.groupby("id_etudiant")["id_ressource"].agg(set)
         users = [s for s in future.index if s in student_index and len(future[s] - seen[s])]
-        users = list(rng.choice(users, size=min(SAMPLE, len(users)), replace=False))
+        users = list(rng.choice(users, size=min(SAMPLE, len(users)), replace=False)) if users else []
         for n_done, s in enumerate(users):
             u = student_index[s]
             expected = {site_index[x] for x in future[s] - seen[s]}
             allowed = allowed_for(seen[s])
             p_u = profile_of(s, columns)
             if n_done < 3:
-                checked.append(verifier_fidelite(u, X, nn, pool_idx, P, p_u, XT, XT_bin))
+                checked.append(verifier_fidelite(u, X, nn, pool_idx, P, p_u, XT, XT_bin, K_GRID_))
             ind, sims = knn_sims(u, X, nn, pool_idx, k_max)
-            for k in K_GRID:
+            for k in K_GRID_:
                 sc = None if ind is None else scores_from_weights(XT, ind[:k], sims[:k])
                 rec = [] if sc is None else discovery_from_scores(u, X, sc, N, allowed)
                 rows.append(("avec_historique", "knn", k, 0.0, f"{pres}-{s}",
                              len(expected & {int(i) for i in rec}) / N))
             sim_c, sim_p, hh = hybrid_sims(u, X, pool_idx, P, p_u)
-            for k in K_GRID:
-                for alpha in ALPHA_GRID:
+            for k in K_GRID_:
+                for alpha in ALPHA_GRID_:
                     sc = hybrid_at(u, pool_idx, sim_c, sim_p, hh, XT, XT_bin, k, alpha)
                     rec = [] if sc is None else discovery_from_scores(u, X, sc, N, allowed)
                     rows.append(("avec_historique", "hybrid", k, alpha, f"{pres}-{s}",
                                  len(expected & {int(i) for i in rec}) / N))
-        print(f"{pres} avec historique : {len(users)} étudiants validés", flush=True)
+        afficher(f"{pres} avec historique : {len(users)} étudiants validés", flush=True)
 
         # ---------- 2) SANS HISTORIQUE : 3 groupes d'étudiants, le pool fait 80 % dans les deux cas
-        all_students = sorted(c["id_student"].unique())
+        all_students = sorted(c["id_etudiant"].unique())
         full_index = {s: i for i, s in enumerate(all_students)}
-        X_full = build_matrix(c, full_index, site_index)
+        X_full = build_matrix(c, full_index, site_index, transformation)
         n_held = int(len(all_students) * HELD_OUT_SHARE)
         shuffled = list(rng.permutation(all_students))
-        valid_students = set(shuffled[:n_held])                 # réglage
-        # shuffled[n_held:2*n_held] est le groupe de TEST : ce script n'y touche pas
+        valid_list = shuffled[:n_held]                          # réglage (une liste : ordre reproductible)
+        valid_students = set(valid_list)
         pool_students = [s for s in all_students if s not in valid_students]
-        pool_full = np.array([full_index[s] for s in pool_students])
-        P_pool, columns_pool = fit_profiles(profiles, pool_students)
+        pool_full = np.array([full_index[s] for s in pool_students], dtype=int)
+        P_pool, columns_pool = fit_profiles(profiles, pool_students, caracteristiques)
         XT_c = X_full[pool_full].T.tocsr()
         XT_c_bin = (X_full[pool_full] > 0).astype(float).T.tocsr()
         X_new = csr_matrix((1, X_full.shape[1]))                # un seul étudiant, aucun clic
-        consulted = c.groupby("id_student")["id_site"].agg(set)
-        for s in list(valid_students)[:SAMPLE]:
+        consulted = c.groupby("id_etudiant")["id_ressource"].agg(set)
+        for s in valid_list[:SAMPLE]:
             expected = {site_index[x] for x in consulted[s]}
             allowed = allowed_for(consulted[s])
             p_u = profile_of(s, columns_pool)
             sim_c, sim_p, hh = hybrid_sims(0, X_new, np.arange(len(pool_full)), P_pool, p_u)
-            for k in K_GRID:
+            for k in K_GRID_:
                 sc = hybrid_at(0, np.arange(len(pool_full)), sim_c, sim_p, hh, XT_c, XT_c_bin, k, 0.7)
                 rec = [] if sc is None else discovery_from_scores(0, X_new, sc, N, allowed)
                 rows.append(("sans_historique", "hybrid", k, 0.0, f"{pres}-{s}",
                              len(expected & {int(i) for i in rec}) / N))
-        print(f"{pres} sans historique : {min(len(valid_students), SAMPLE)} étudiants validés", flush=True)
+        afficher(f"{pres} sans historique : {min(len(valid_students), SAMPLE)} étudiants validés", flush=True)
 
-    print(f"\ncontrôle de fidélité : écart maximal avec les modèles = {max(checked):.2e}")
-    assert max(checked) < 1e-9, "les scores recalculés ne correspondent pas aux modèles"
+    if checked:
+        afficher(f"\ncontrôle de fidélité : écart maximal avec les modèles = {max(checked):.2e}")
+        assert max(checked) < 1e-9, "les scores recalculés ne correspondent pas aux modèles"
 
     r = pd.DataFrame(rows, columns=["situation", "modele", "K", "alpha", "etudiant", "precision"])
     out = {}
@@ -230,14 +248,16 @@ def main():
                 (wide[top] - wide[col]).std(ddof=1) / len(wide) ** 0.5 or col == top]
         best_k, best_alpha = min(tied, key=lambda col: (col[0], abs(col[1] - 0.7)))
         hybride_avec = modele == "hybrid" and situation == "avec_historique"
-        print(f"\n=== {situation} / {modele} — validation sur {len(wide)} étudiants")
-        print(f"   meilleur brut : K = {top[0]}" + (f", ALPHA = {top[1]:.1f}" if hybride_avec else "")
+        if sub.empty:
+            continue
+        afficher(f"\n=== {situation} / {modele} — validation sur {len(wide)} étudiants")
+        afficher(f"   meilleur brut : K = {top[0]}" + (f", ALPHA = {top[1]:.1f}" if hybride_avec else "")
               + f" ({100 * means[top]:.2f} %) ; {len(tied)} réglages non distinguables de lui")
         for col, value in means.head(6).items():
             d = wide[top] - wide[col]
             se = d.std(ddof=1) / len(wide) ** 0.5
             marque = "  <-- retenu" if col == (best_k, best_alpha) else ""
-            print(f"   K = {col[0]:>4}" + (f", ALPHA = {col[1]:.1f}" if hybride_avec else " " * 14) +
+            afficher(f"   K = {col[0]:>4}" + (f", ALPHA = {col[1]:.1f}" if hybride_avec else " " * 14) +
                   f" : {100 * value:.2f} %   écart au meilleur {100 * d.mean():>5.2f} "
                   f"± {100 * se:.2f}{marque}")
         out[f"{situation}_{modele}_grille"] = [
@@ -253,13 +273,18 @@ def main():
                         f"jusqu'à {int(VALID_SHARE * 100)} % et validation entre {int(VALID_SHARE * 100)} % "
                         f"et {int(TRAIN_SHARE * 100)} % (le test, au-delà, n'est pas utilisé) ; sans "
                         f"historique, un groupe d'étudiants distinct de celui du test")
-    out["grilles"] = {"K": K_GRID, "ALPHA": ALPHA_GRID}
+    out["grilles"] = {"K": K_GRID_, "ALPHA": ALPHA_GRID_}
     out["regle"] = ("parmi les réglages dont l'écart au meilleur est inférieur à une erreur-type "
                     "(écarts appariés), on retient le plus petit K, et l'ALPHA le plus proche de 0,7")
-    (BASE_DIR / "reglages_valides.json").write_text(json.dumps(out, indent=2, ensure_ascii=False),
-                                                    encoding="utf-8")
-    print("\nRéglages retenus enregistrés dans reglages_valides.json")
+    return out
 
 
 if __name__ == "__main__":
-    main()
+    # Seul endroit qui connaît OULAD : on charge ses données et on fixe ses réglages.
+    import donnees_oulad as oulad
+
+    interactions, ressources, etudiants = oulad.charger(avec_noms=False)
+    resultat = regler(interactions, ressources, etudiants, oulad.CARACTERISTIQUES, groupes=oulad.MODULES)
+    sortie = Path(__file__).resolve().parent / "reglages_valides.json"
+    sortie.write_text(json.dumps(resultat, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"\nRéglages retenus enregistrés dans {sortie.name}")

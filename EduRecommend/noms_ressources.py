@@ -6,8 +6,7 @@ La base edurecommend_db_v2 contient (voir le script ajout_noms_fictifs_ressource
 
 Ordre de lecture :
   1. la base MySQL (réglages de connexion dans connexion_mysql.json) ;
-  2. à défaut, le fichier ressources_fictives.csv placé à côté de app.py ;
-  3. à défaut, aucun nom : l'application affiche alors « type · id_site » comme avant.
+  2. à défaut, aucun nom : l'application affiche alors « type · id_site » comme avant.
 
 Ce fichier ne dépend pas de Streamlit.
 

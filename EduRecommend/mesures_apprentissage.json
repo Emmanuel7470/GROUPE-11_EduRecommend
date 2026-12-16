@@ -1,0 +1,1960 @@
+{
+  "protocole": "top 10, mode découverte ; coupure à 70 % du temps (comme le score global) ; cible = les 20 ressources les plus consultées par les étudiants ayant réussi entre la coupure et l'évaluation suivante, moins celles déjà vues ; sans historique : du début à la première évaluation",
+  "parametres": {
+    "groupes": [
+      "BBB",
+      "DDD",
+      "FFF"
+    ],
+    "part_apprentissage": 0.7,
+    "n": 10,
+    "taille_cible": 20,
+    "note_reussite": 40,
+    "reussite": [
+      "Pass",
+      "Distinction"
+    ],
+    "echantillon": null,
+    "part_nouveaux": 5,
+    "graine": 0
+  },
+  "cibles": {
+    "classique": "ressources consultées ensuite par l'étudiant (cible du score global)",
+    "resultat_final": "prioritaires des étudiants au résultat final Pass ou Distinction",
+    "note_evaluation": "prioritaires des étudiants ayant au moins 40 à l'évaluation suivante",
+    "propre_aux_reussis": "consultées nettement plus par les étudiants au résultat final Pass ou Distinction que par les autres (plus grand écart de part de consultation)"
+  },
+  "evaluations_utilisees": [
+    {
+      "situation": "avec_historique",
+      "groupe": "BBB",
+      "periode": "2013B",
+      "coupure": 126.0,
+      "id_evaluation": "14988",
+      "date_evaluation": 159.0,
+      "en_commun_avec_les_autres": 18,
+      "propre_en_commun_avec_resultat_final": 10
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "DDD",
+      "periode": "2013B",
+      "coupure": 116.0,
+      "id_evaluation": "25345",
+      "date_evaluation": 149.0,
+      "en_commun_avec_les_autres": 18,
+      "propre_en_commun_avec_resultat_final": 16
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "FFF",
+      "periode": "2013B",
+      "coupure": 89.0,
+      "id_evaluation": "34863",
+      "date_evaluation": 131.0,
+      "en_commun_avec_les_autres": 14,
+      "propre_en_commun_avec_resultat_final": 16
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "BBB",
+      "periode": "2013B",
+      "id_evaluation": "14984",
+      "date_evaluation": 19.0
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "DDD",
+      "periode": "2013B",
+      "id_evaluation": "25341",
+      "date_evaluation": 23.0
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "FFF",
+      "periode": "2013B",
+      "id_evaluation": "34860",
+      "date_evaluation": 19.0
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "BBB",
+      "periode": "2013J",
+      "coupure": 156.0,
+      "id_evaluation": "15000",
+      "date_evaluation": 166.0,
+      "en_commun_avec_les_autres": 18,
+      "propre_en_commun_avec_resultat_final": 11
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "DDD",
+      "periode": "2013J",
+      "coupure": 146.0,
+      "id_evaluation": "25352",
+      "date_evaluation": 165.0,
+      "en_commun_avec_les_autres": 16,
+      "propre_en_commun_avec_resultat_final": 14
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "BBB",
+      "periode": "2013J",
+      "id_evaluation": "14996",
+      "date_evaluation": 19.0
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "DDD",
+      "periode": "2013J",
+      "id_evaluation": "25348",
+      "date_evaluation": 25.0
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "BBB",
+      "periode": "2014B",
+      "coupure": 140.0,
+      "id_evaluation": "15012",
+      "date_evaluation": 152.0,
+      "en_commun_avec_les_autres": 17,
+      "propre_en_commun_avec_resultat_final": 9
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "DDD",
+      "periode": "2014B",
+      "coupure": 121.0,
+      "id_evaluation": "25359",
+      "date_evaluation": 158.0,
+      "en_commun_avec_les_autres": 13,
+      "propre_en_commun_avec_resultat_final": 14
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "BBB",
+      "periode": "2014B",
+      "id_evaluation": "15008",
+      "date_evaluation": 12.0
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "DDD",
+      "periode": "2014B",
+      "id_evaluation": "25355",
+      "date_evaluation": 25.0
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "BBB",
+      "periode": "2014J",
+      "coupure": 144.0,
+      "id_evaluation": "15023",
+      "date_evaluation": 152.0,
+      "en_commun_avec_les_autres": 18,
+      "propre_en_commun_avec_resultat_final": 7
+    },
+    {
+      "situation": "avec_historique",
+      "groupe": "DDD",
+      "periode": "2014J",
+      "coupure": 150.0,
+      "id_evaluation": "25367",
+      "date_evaluation": 195.0,
+      "en_commun_avec_les_autres": 15,
+      "propre_en_commun_avec_resultat_final": 17
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "BBB",
+      "periode": "2014J",
+      "id_evaluation": "15020",
+      "date_evaluation": 19.0
+    },
+    {
+      "situation": "sans_historique",
+      "groupe": "DDD",
+      "periode": "2014J",
+      "id_evaluation": "25362",
+      "date_evaluation": 20.0
+    }
+  ],
+  "avec_historique": {
+    "classique": {
+      "nb_etudiants": 9034,
+      "taille_moyenne_cible": 16.2,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.1307,
+            "IC95": [
+              0.1278,
+              0.1336
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1195,
+            "IC95": [
+              0.116,
+              0.1229
+            ]
+          },
+          "hit": {
+            "moyenne": 0.649,
+            "IC95": [
+              0.6391,
+              0.6588
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.152,
+            "IC95": [
+              0.1485,
+              0.1555
+            ]
+          }
+        },
+        "knn": {
+          "precision": {
+            "moyenne": 0.1575,
+            "IC95": [
+              0.1545,
+              0.1605
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1453,
+            "IC95": [
+              0.1415,
+              0.1491
+            ]
+          },
+          "hit": {
+            "moyenne": 0.7447,
+            "IC95": [
+              0.7358,
+              0.7537
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.2004,
+            "IC95": [
+              0.1965,
+              0.2043
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.1573,
+            "IC95": [
+              0.1543,
+              0.1603
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1442,
+            "IC95": [
+              0.1404,
+              0.1479
+            ]
+          },
+          "hit": {
+            "moyenne": 0.7436,
+            "IC95": [
+              0.7346,
+              0.7526
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.1947,
+            "IC95": [
+              0.1909,
+              0.1984
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.0002,
+          "IC95": [
+            -0.0015,
+            0.0011
+          ],
+          "gagnant": null
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0266,
+          "IC95": [
+            0.0249,
+            0.0283
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0268,
+          "IC95": [
+            0.0254,
+            0.0282
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.0057,
+          "IC95": [
+            -0.0072,
+            -0.0043
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0426,
+          "IC95": [
+            0.0405,
+            0.0448
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0484,
+          "IC95": [
+            0.0463,
+            0.0505
+          ],
+          "gagnant": "knn"
+        }
+      ]
+    },
+    "resultat_final": {
+      "nb_etudiants": 11432,
+      "taille_moyenne_cible": 13.1,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.2437,
+            "IC95": [
+              0.2403,
+              0.2471
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1851,
+            "IC95": [
+              0.1821,
+              0.188
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8385,
+            "IC95": [
+              0.8318,
+              0.8453
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.2623,
+            "IC95": [
+              0.2586,
+              0.266
+            ]
+          }
+        },
+        "knn": {
+          "precision": {
+            "moyenne": 0.2837,
+            "IC95": [
+              0.2804,
+              0.287
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.2155,
+            "IC95": [
+              0.2127,
+              0.2183
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8935,
+            "IC95": [
+              0.8878,
+              0.8991
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.3226,
+            "IC95": [
+              0.3189,
+              0.3263
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.2715,
+            "IC95": [
+              0.2682,
+              0.2747
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.2077,
+            "IC95": [
+              0.2049,
+              0.2104
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8906,
+            "IC95": [
+              0.8848,
+              0.8963
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.3068,
+            "IC95": [
+              0.3032,
+              0.3103
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.0123,
+          "IC95": [
+            -0.0135,
+            -0.011
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0278,
+          "IC95": [
+            0.0262,
+            0.0294
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0401,
+          "IC95": [
+            0.0387,
+            0.0414
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.0158,
+          "IC95": [
+            -0.0171,
+            -0.0145
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0445,
+          "IC95": [
+            0.0427,
+            0.0463
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0603,
+          "IC95": [
+            0.0587,
+            0.0619
+          ],
+          "gagnant": "knn"
+        }
+      ]
+    },
+    "note_evaluation": {
+      "nb_etudiants": 11432,
+      "taille_moyenne_cible": 13.1,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.243,
+            "IC95": [
+              0.2396,
+              0.2464
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1845,
+            "IC95": [
+              0.1815,
+              0.1874
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8394,
+            "IC95": [
+              0.8327,
+              0.8461
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.2602,
+            "IC95": [
+              0.2565,
+              0.2638
+            ]
+          }
+        },
+        "knn": {
+          "precision": {
+            "moyenne": 0.2822,
+            "IC95": [
+              0.2789,
+              0.2854
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.2142,
+            "IC95": [
+              0.2114,
+              0.217
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8938,
+            "IC95": [
+              0.8882,
+              0.8995
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.3194,
+            "IC95": [
+              0.3157,
+              0.323
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.2697,
+            "IC95": [
+              0.2665,
+              0.2729
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.2063,
+            "IC95": [
+              0.2035,
+              0.209
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8916,
+            "IC95": [
+              0.8859,
+              0.8973
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.3035,
+            "IC95": [
+              0.3,
+              0.3071
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.0124,
+          "IC95": [
+            -0.0137,
+            -0.0112
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0267,
+          "IC95": [
+            0.0251,
+            0.0284
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0392,
+          "IC95": [
+            0.0378,
+            0.0405
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.0158,
+          "IC95": [
+            -0.0172,
+            -0.0145
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0434,
+          "IC95": [
+            0.0416,
+            0.0452
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0592,
+          "IC95": [
+            0.0576,
+            0.0608
+          ],
+          "gagnant": "knn"
+        }
+      ]
+    },
+    "propre_aux_reussis": {
+      "nb_etudiants": 11435,
+      "taille_moyenne_cible": 14.8,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.1879,
+            "IC95": [
+              0.1853,
+              0.1905
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1234,
+            "IC95": [
+              0.1216,
+              0.1251
+            ]
+          },
+          "hit": {
+            "moyenne": 0.807,
+            "IC95": [
+              0.7998,
+              0.8142
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.1972,
+            "IC95": [
+              0.1943,
+              0.2002
+            ]
+          }
+        },
+        "knn": {
+          "precision": {
+            "moyenne": 0.2101,
+            "IC95": [
+              0.2076,
+              0.2125
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1388,
+            "IC95": [
+              0.1372,
+              0.1405
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8688,
+            "IC95": [
+              0.8626,
+              0.875
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.2337,
+            "IC95": [
+              0.2308,
+              0.2366
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.2017,
+            "IC95": [
+              0.1993,
+              0.2042
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.1339,
+            "IC95": [
+              0.1322,
+              0.1355
+            ]
+          },
+          "hit": {
+            "moyenne": 0.8588,
+            "IC95": [
+              0.8524,
+              0.8652
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.2226,
+            "IC95": [
+              0.2198,
+              0.2255
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.0083,
+          "IC95": [
+            -0.0095,
+            -0.0071
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0139,
+          "IC95": [
+            0.0123,
+            0.0154
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "precision",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0222,
+          "IC95": [
+            0.0209,
+            0.0236
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": -0.011,
+          "IC95": [
+            -0.0122,
+            -0.0098
+          ],
+          "gagnant": "knn"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0254,
+          "IC95": [
+            0.0237,
+            0.0271
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "knn",
+            "pop"
+          ],
+          "ecart": 0.0364,
+          "IC95": [
+            0.0348,
+            0.038
+          ],
+          "gagnant": "knn"
+        }
+      ]
+    }
+  },
+  "sans_historique": {
+    "classique": {
+      "nb_etudiants": 2734,
+      "taille_moyenne_cible": 46.9,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.7956,
+            "IC95": [
+              0.7863,
+              0.8049
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.3066,
+            "IC95": [
+              0.2982,
+              0.315
+            ]
+          },
+          "hit": {
+            "moyenne": 0.9916,
+            "IC95": [
+              0.9882,
+              0.995
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.8511,
+            "IC95": [
+              0.8438,
+              0.8584
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.798,
+            "IC95": [
+              0.7887,
+              0.8072
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.3081,
+            "IC95": [
+              0.2997,
+              0.3165
+            ]
+          },
+          "hit": {
+            "moyenne": 0.9916,
+            "IC95": [
+              0.9882,
+              0.995
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.853,
+            "IC95": [
+              0.8458,
+              0.8602
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0023,
+          "IC95": [
+            0.0008,
+            0.0039
+          ],
+          "gagnant": "hybrid"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.0019,
+          "IC95": [
+            0.0006,
+            0.0032
+          ],
+          "gagnant": "hybrid"
+        }
+      ]
+    },
+    "resultat_final": {
+      "nb_etudiants": 2734,
+      "taille_moyenne_cible": 20.0,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.8307,
+            "IC95": [
+              0.8256,
+              0.8358
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.4154,
+            "IC95": [
+              0.4128,
+              0.4179
+            ]
+          },
+          "hit": {
+            "moyenne": 1.0,
+            "IC95": [
+              1.0,
+              1.0
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.8717,
+            "IC95": [
+              0.8676,
+              0.8757
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.8238,
+            "IC95": [
+              0.8181,
+              0.8294
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.4119,
+            "IC95": [
+              0.4091,
+              0.4147
+            ]
+          },
+          "hit": {
+            "moyenne": 1.0,
+            "IC95": [
+              1.0,
+              1.0
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.8665,
+            "IC95": [
+              0.8621,
+              0.8709
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": -0.0069,
+          "IC95": [
+            -0.0091,
+            -0.0048
+          ],
+          "gagnant": "pop"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": -0.0052,
+          "IC95": [
+            -0.0067,
+            -0.0036
+          ],
+          "gagnant": "pop"
+        }
+      ]
+    },
+    "note_evaluation": {
+      "nb_etudiants": 2734,
+      "taille_moyenne_cible": 20.0,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.8307,
+            "IC95": [
+              0.8256,
+              0.8358
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.4154,
+            "IC95": [
+              0.4128,
+              0.4179
+            ]
+          },
+          "hit": {
+            "moyenne": 1.0,
+            "IC95": [
+              1.0,
+              1.0
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.8717,
+            "IC95": [
+              0.8676,
+              0.8757
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.823,
+            "IC95": [
+              0.8174,
+              0.8286
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.4115,
+            "IC95": [
+              0.4087,
+              0.4143
+            ]
+          },
+          "hit": {
+            "moyenne": 1.0,
+            "IC95": [
+              1.0,
+              1.0
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.866,
+            "IC95": [
+              0.8616,
+              0.8704
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": -0.0077,
+          "IC95": [
+            -0.0099,
+            -0.0055
+          ],
+          "gagnant": "pop"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": -0.0057,
+          "IC95": [
+            -0.0073,
+            -0.0041
+          ],
+          "gagnant": "pop"
+        }
+      ]
+    },
+    "propre_aux_reussis": {
+      "nb_etudiants": 2734,
+      "taille_moyenne_cible": 20.0,
+      "modeles": {
+        "pop": {
+          "precision": {
+            "moyenne": 0.5705,
+            "IC95": [
+              0.5625,
+              0.5785
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.2852,
+            "IC95": [
+              0.2813,
+              0.2892
+            ]
+          },
+          "hit": {
+            "moyenne": 1.0,
+            "IC95": [
+              1.0,
+              1.0
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.5585,
+            "IC95": [
+              0.5491,
+              0.5678
+            ]
+          }
+        },
+        "hybrid": {
+          "precision": {
+            "moyenne": 0.5593,
+            "IC95": [
+              0.5515,
+              0.5671
+            ]
+          },
+          "rappel": {
+            "moyenne": 0.2796,
+            "IC95": [
+              0.2757,
+              0.2836
+            ]
+          },
+          "hit": {
+            "moyenne": 1.0,
+            "IC95": [
+              1.0,
+              1.0
+            ]
+          },
+          "ndcg": {
+            "moyenne": 0.5544,
+            "IC95": [
+              0.5453,
+              0.5635
+            ]
+          }
+        }
+      },
+      "comparaisons": [
+        {
+          "mesure": "precision",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": -0.0112,
+          "IC95": [
+            -0.0131,
+            -0.0093
+          ],
+          "gagnant": "pop"
+        },
+        {
+          "mesure": "ndcg",
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": -0.004,
+          "IC95": [
+            -0.0055,
+            -0.0026
+          ],
+          "gagnant": "pop"
+        }
+      ]
+    }
+  },
+  "resultats_finaux": {
+    "avertissement": "Corrélation et non causalité : les étudiants les plus solides cliquent peut-être simplement davantage. La comparaison à activité égale en retire une partie, pas tout.",
+    "knn": {
+      "nb_etudiants": 11435,
+      "suivies_moyenne": 1.244,
+      "par_groupe": {
+        "aucune (0)": {
+          "n": 4707,
+          "taux_reussite": 0.3448,
+          "IC95": [
+            0.3314,
+            0.3585
+          ],
+          "repartition": {
+            "Fail": 0.4982,
+            "Pass": 0.2981,
+            "Withdrawn": 0.157,
+            "Distinction": 0.0467
+          }
+        },
+        "peu (1-2)": {
+          "n": 4762,
+          "taux_reussite": 0.7982,
+          "IC95": [
+            0.7866,
+            0.8094
+          ],
+          "repartition": {
+            "Pass": 0.6648,
+            "Fail": 0.1596,
+            "Distinction": 0.1333,
+            "Withdrawn": 0.0422
+          }
+        },
+        "beaucoup (3 ou plus)": {
+          "n": 1966,
+          "taux_reussite": 0.8683,
+          "IC95": [
+            0.8526,
+            0.8825
+          ],
+          "repartition": {
+            "Pass": 0.7045,
+            "Distinction": 0.1638,
+            "Fail": 0.1078,
+            "Withdrawn": 0.0239
+          }
+        }
+      },
+      "ecart_brut": 0.2955,
+      "a_activite_egale": {
+        "tranches": [
+          {
+            "tranche": 1,
+            "activite": [
+              0,
+              3
+            ],
+            "beaucoup": {
+              "n": 8,
+              "taux_reussite": 0.25,
+              "IC95": [
+                0.0715,
+                0.5907
+              ],
+              "repartition": {
+                "Fail": 0.5,
+                "Withdrawn": 0.25,
+                "Pass": 0.25
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 3545,
+              "taux_reussite": 0.1712,
+              "IC95": [
+                0.1592,
+                0.184
+              ],
+              "repartition": {
+                "Fail": 0.6265,
+                "Withdrawn": 0.2023,
+                "Pass": 0.158,
+                "Distinction": 0.0133
+              }
+            },
+            "ecart": 0.0788
+          },
+          {
+            "tranche": 2,
+            "activite": [
+              4,
+              6
+            ],
+            "beaucoup": {
+              "n": 77,
+              "taux_reussite": 0.7532,
+              "IC95": [
+                0.6465,
+                0.836
+              ],
+              "repartition": {
+                "Pass": 0.7013,
+                "Fail": 0.2338,
+                "Distinction": 0.0519,
+                "Withdrawn": 0.013
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 1033,
+              "taux_reussite": 0.6912,
+              "IC95": [
+                0.6624,
+                0.7186
+              ],
+              "repartition": {
+                "Pass": 0.6089,
+                "Fail": 0.2256,
+                "Withdrawn": 0.0833,
+                "Distinction": 0.0823
+              }
+            },
+            "ecart": 0.0621
+          },
+          {
+            "tranche": 3,
+            "activite": [
+              7,
+              9
+            ],
+            "beaucoup": {
+              "n": 129,
+              "taux_reussite": 0.7054,
+              "IC95": [
+                0.6217,
+                0.7772
+              ],
+              "repartition": {
+                "Pass": 0.6124,
+                "Fail": 0.2093,
+                "Distinction": 0.093,
+                "Withdrawn": 0.0853
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 959,
+              "taux_reussite": 0.7675,
+              "IC95": [
+                0.7397,
+                0.7931
+              ],
+              "repartition": {
+                "Pass": 0.6715,
+                "Fail": 0.1814,
+                "Distinction": 0.0959,
+                "Withdrawn": 0.0511
+              }
+            },
+            "ecart": -0.062
+          },
+          {
+            "tranche": 4,
+            "activite": [
+              10,
+              12
+            ],
+            "beaucoup": {
+              "n": 209,
+              "taux_reussite": 0.8469,
+              "IC95": [
+                0.7918,
+                0.8894
+              ],
+              "repartition": {
+                "Pass": 0.7033,
+                "Distinction": 0.1435,
+                "Fail": 0.1196,
+                "Withdrawn": 0.0335
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 938,
+              "taux_reussite": 0.8113,
+              "IC95": [
+                0.785,
+                0.8351
+              ],
+              "repartition": {
+                "Pass": 0.6493,
+                "Distinction": 0.162,
+                "Fail": 0.1525,
+                "Withdrawn": 0.0362
+              }
+            },
+            "ecart": 0.0356
+          },
+          {
+            "tranche": 5,
+            "activite": [
+              13,
+              16
+            ],
+            "beaucoup": {
+              "n": 346,
+              "taux_reussite": 0.8815,
+              "IC95": [
+                0.8432,
+                0.9114
+              ],
+              "repartition": {
+                "Pass": 0.6908,
+                "Distinction": 0.1908,
+                "Fail": 0.1012,
+                "Withdrawn": 0.0173
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 826,
+              "taux_reussite": 0.8341,
+              "IC95": [
+                0.8072,
+                0.8579
+              ],
+              "repartition": {
+                "Pass": 0.678,
+                "Distinction": 0.1562,
+                "Fail": 0.1477,
+                "Withdrawn": 0.0182
+              }
+            },
+            "ecart": 0.0474
+          },
+          {
+            "tranche": 6,
+            "activite": [
+              17,
+              22
+            ],
+            "beaucoup": {
+              "n": 334,
+              "taux_reussite": 0.8653,
+              "IC95": [
+                0.8245,
+                0.8978
+              ],
+              "repartition": {
+                "Pass": 0.6856,
+                "Distinction": 0.1796,
+                "Fail": 0.1108,
+                "Withdrawn": 0.024
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 814,
+              "taux_reussite": 0.8501,
+              "IC95": [
+                0.824,
+                0.873
+              ],
+              "repartition": {
+                "Pass": 0.7138,
+                "Distinction": 0.1364,
+                "Fail": 0.1204,
+                "Withdrawn": 0.0295
+              }
+            },
+            "ecart": 0.0151
+          },
+          {
+            "tranche": 7,
+            "activite": [
+              23,
+              31
+            ],
+            "beaucoup": {
+              "n": 378,
+              "taux_reussite": 0.918,
+              "IC95": [
+                0.8859,
+                0.9416
+              ],
+              "repartition": {
+                "Pass": 0.7698,
+                "Distinction": 0.1481,
+                "Fail": 0.0688,
+                "Withdrawn": 0.0132
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 717,
+              "taux_reussite": 0.8912,
+              "IC95": [
+                0.8663,
+                0.912
+              ],
+              "repartition": {
+                "Pass": 0.742,
+                "Distinction": 0.1492,
+                "Fail": 0.0962,
+                "Withdrawn": 0.0126
+              }
+            },
+            "ecart": 0.0268
+          },
+          {
+            "tranche": 8,
+            "activite": [
+              32,
+              247
+            ],
+            "beaucoup": {
+              "n": 485,
+              "taux_reussite": 0.9031,
+              "IC95": [
+                0.8735,
+                0.9263
+              ],
+              "repartition": {
+                "Pass": 0.7093,
+                "Distinction": 0.1938,
+                "Fail": 0.0825,
+                "Withdrawn": 0.0144
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 637,
+              "taux_reussite": 0.9199,
+              "IC95": [
+                0.8963,
+                0.9386
+              ],
+              "repartition": {
+                "Pass": 0.7127,
+                "Distinction": 0.2072,
+                "Fail": 0.0706,
+                "Withdrawn": 0.0094
+              }
+            },
+            "ecart": -0.0168
+          }
+        ],
+        "ecart": 0.0155,
+        "IC95": [
+          -0.0026,
+          0.0337
+        ]
+      }
+    },
+    "pop": {
+      "nb_etudiants": 11435,
+      "suivies_moyenne": 1.033,
+      "par_groupe": {
+        "aucune (0)": {
+          "n": 5572,
+          "taux_reussite": 0.4133,
+          "IC95": [
+            0.4005,
+            0.4263
+          ],
+          "repartition": {
+            "Fail": 0.4485,
+            "Pass": 0.3536,
+            "Withdrawn": 0.1382,
+            "Distinction": 0.0598
+          }
+        },
+        "peu (1-2)": {
+          "n": 4327,
+          "taux_reussite": 0.8091,
+          "IC95": [
+            0.7971,
+            0.8205
+          ],
+          "repartition": {
+            "Pass": 0.6744,
+            "Fail": 0.1502,
+            "Distinction": 0.1347,
+            "Withdrawn": 0.0407
+          }
+        },
+        "beaucoup (3 ou plus)": {
+          "n": 1536,
+          "taux_reussite": 0.8639,
+          "IC95": [
+            0.8459,
+            0.8802
+          ],
+          "repartition": {
+            "Pass": 0.694,
+            "Distinction": 0.1699,
+            "Fail": 0.1094,
+            "Withdrawn": 0.0267
+          }
+        }
+      },
+      "ecart_brut": 0.2776,
+      "a_activite_egale": {
+        "tranches": [
+          {
+            "tranche": 1,
+            "activite": [
+              0,
+              3
+            ],
+            "beaucoup": {
+              "n": 8,
+              "taux_reussite": 0.25,
+              "IC95": [
+                0.0715,
+                0.5907
+              ],
+              "repartition": {
+                "Fail": 0.5,
+                "Withdrawn": 0.25,
+                "Pass": 0.25
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 3545,
+              "taux_reussite": 0.1712,
+              "IC95": [
+                0.1592,
+                0.184
+              ],
+              "repartition": {
+                "Fail": 0.6265,
+                "Withdrawn": 0.2023,
+                "Pass": 0.158,
+                "Distinction": 0.0133
+              }
+            },
+            "ecart": 0.0788
+          },
+          {
+            "tranche": 2,
+            "activite": [
+              4,
+              6
+            ],
+            "beaucoup": {
+              "n": 55,
+              "taux_reussite": 0.6545,
+              "IC95": [
+                0.5225,
+                0.7664
+              ],
+              "repartition": {
+                "Pass": 0.6,
+                "Fail": 0.3273,
+                "Distinction": 0.0545,
+                "Withdrawn": 0.0182
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 1055,
+              "taux_reussite": 0.6976,
+              "IC95": [
+                0.6692,
+                0.7246
+              ],
+              "repartition": {
+                "Pass": 0.6161,
+                "Fail": 0.2209,
+                "Withdrawn": 0.0815,
+                "Distinction": 0.0815
+              }
+            },
+            "ecart": -0.0431
+          },
+          {
+            "tranche": 3,
+            "activite": [
+              7,
+              9
+            ],
+            "beaucoup": {
+              "n": 102,
+              "taux_reussite": 0.6569,
+              "IC95": [
+                0.5605,
+                0.7418
+              ],
+              "repartition": {
+                "Pass": 0.5392,
+                "Fail": 0.2255,
+                "Withdrawn": 0.1176,
+                "Distinction": 0.1176
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 986,
+              "taux_reussite": 0.7708,
+              "IC95": [
+                0.7435,
+                0.7959
+              ],
+              "repartition": {
+                "Pass": 0.6775,
+                "Fail": 0.1805,
+                "Distinction": 0.0933,
+                "Withdrawn": 0.0487
+              }
+            },
+            "ecart": -0.1139
+          },
+          {
+            "tranche": 4,
+            "activite": [
+              10,
+              12
+            ],
+            "beaucoup": {
+              "n": 189,
+              "taux_reussite": 0.8466,
+              "IC95": [
+                0.7883,
+                0.891
+              ],
+              "repartition": {
+                "Pass": 0.6825,
+                "Distinction": 0.164,
+                "Fail": 0.127,
+                "Withdrawn": 0.0265
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 958,
+              "taux_reussite": 0.8121,
+              "IC95": [
+                0.7861,
+                0.8356
+              ],
+              "repartition": {
+                "Pass": 0.6545,
+                "Distinction": 0.1576,
+                "Fail": 0.1503,
+                "Withdrawn": 0.0376
+              }
+            },
+            "ecart": 0.0345
+          },
+          {
+            "tranche": 5,
+            "activite": [
+              13,
+              16
+            ],
+            "beaucoup": {
+              "n": 302,
+              "taux_reussite": 0.9007,
+              "IC95": [
+                0.8617,
+                0.9295
+              ],
+              "repartition": {
+                "Pass": 0.7285,
+                "Distinction": 0.1722,
+                "Fail": 0.0828,
+                "Withdrawn": 0.0166
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 870,
+              "taux_reussite": 0.8299,
+              "IC95": [
+                0.8035,
+                0.8534
+              ],
+              "repartition": {
+                "Pass": 0.6655,
+                "Distinction": 0.1644,
+                "Fail": 0.1517,
+                "Withdrawn": 0.0184
+              }
+            },
+            "ecart": 0.0708
+          },
+          {
+            "tranche": 6,
+            "activite": [
+              17,
+              22
+            ],
+            "beaucoup": {
+              "n": 281,
+              "taux_reussite": 0.8826,
+              "IC95": [
+                0.8397,
+                0.9151
+              ],
+              "repartition": {
+                "Pass": 0.6797,
+                "Distinction": 0.2028,
+                "Fail": 0.0961,
+                "Withdrawn": 0.0214
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 867,
+              "taux_reussite": 0.8454,
+              "IC95": [
+                0.8199,
+                0.868
+              ],
+              "repartition": {
+                "Pass": 0.714,
+                "Distinction": 0.1315,
+                "Fail": 0.1246,
+                "Withdrawn": 0.03
+              }
+            },
+            "ecart": 0.0371
+          },
+          {
+            "tranche": 7,
+            "activite": [
+              23,
+              31
+            ],
+            "beaucoup": {
+              "n": 273,
+              "taux_reussite": 0.9121,
+              "IC95": [
+                0.8725,
+                0.9402
+              ],
+              "repartition": {
+                "Pass": 0.7546,
+                "Distinction": 0.1575,
+                "Fail": 0.0733,
+                "Withdrawn": 0.0147
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 822,
+              "taux_reussite": 0.8966,
+              "IC95": [
+                0.8739,
+                0.9156
+              ],
+              "repartition": {
+                "Pass": 0.7506,
+                "Distinction": 0.146,
+                "Fail": 0.0912,
+                "Withdrawn": 0.0122
+              }
+            },
+            "ecart": 0.0155
+          },
+          {
+            "tranche": 8,
+            "activite": [
+              32,
+              247
+            ],
+            "beaucoup": {
+              "n": 326,
+              "taux_reussite": 0.8988,
+              "IC95": [
+                0.8612,
+                0.927
+              ],
+              "repartition": {
+                "Pass": 0.7055,
+                "Distinction": 0.1933,
+                "Fail": 0.0828,
+                "Withdrawn": 0.0184
+              }
+            },
+            "peu_ou_aucune": {
+              "n": 796,
+              "taux_reussite": 0.9183,
+              "IC95": [
+                0.8972,
+                0.9354
+              ],
+              "repartition": {
+                "Pass": 0.7136,
+                "Distinction": 0.2048,
+                "Fail": 0.0729,
+                "Withdrawn": 0.0088
+              }
+            },
+            "ecart": -0.0196
+          }
+        ],
+        "ecart": 0.0133,
+        "IC95": [
+          -0.0062,
+          0.0327
+        ]
+      }
+    },
+    "note": "ecart = taux de réussite (Pass ou Distinction) des étudiants ayant consulté au moins 3 de leurs 10 recommandations, moins celui des autres ; à activité égale = même comparaison dans chaque tranche d'activité, puis moyenne pondérée"
+  }
+}

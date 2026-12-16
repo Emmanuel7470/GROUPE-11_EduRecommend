@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────
+# Fichiers qui ne doivent jamais partir sur GitHub
+# ─────────────────────────────────────────────────────────────
+
+# Réglages contenant un mot de passe.
+# Des copies vides sont suivies par Git : courriel.exemple.json et
+# connexion_mysql.exemple.json. Sur une nouvelle machine, les recopier
+# sans le ".exemple" et les remplir.
+courriel.json
+connexion_mysql.json
+
+# Courriers écrits par le mode "dossier" : ils contiennent les adresses
+# des étudiants inscrits.
+courrier/
+
+# Fichiers de données : trop gros pour GitHub (130 Mo pour le premier).
+edurecommend_clics_filtres.csv
+edurecommend_ressources_filtrees.csv
+edurecommend_caracteristiques_etudiants.xlsx
+
+# Copie des données préchargées par app.py (lancement rapide) : se refait toute seule.
+donnees_prechargees.pkl
+
+# Sauvegardes de la base : plusieurs centaines de Mo, au-delà de la limite de GitHub (100 Mo)
+edurecommend_db_v2_complet.sql
+sauvegarde.sql
+
+# PDF réels déposés depuis l'espace administrateur : ce sont des documents choisis par
+# l'équipe (droits d'auteur, taille). Ils restent sur le PC de démonstration, hors du dépôt.
+static/pdf_reels/*.pdf
+
+# Python et Streamlit
+__pycache__/
+*.pyc
+.streamlit/*
+# … sauf le réglage qui sert les PDF réels (aucun secret dedans)
+!.streamlit/config.toml
+
+# Grosses sauvegardes et données
+edurecommend_db_v2_complet.sql
+sauvegarde.sql
+edurecommend_clics_filtres.csv
+
+# Fichiers temporaires Python
+__pycache__/
+*.pyc
+
+# Secrets
+.streamlit/secrets.toml
+courriel.json
+connexion_mysql.json

@@ -1,10 +1,13 @@
-"""Briques communes aux modèles de recommandation (popularité, KNN user-based).
+"""Briques communes aux modèles de recommandation .
 
-Issu du notebook oulad_knn_reco.ipynb. Ce fichier ne dépend pas de Streamlit.
+Issu du notebook oulad_knn_reco.ipynb. Ce fichier ne dépend ni de Streamlit ni d'OULAD : il ne
+connaît que le format standard décrit dans donnees_oulad.py (colonnes id_etudiant,
+id_ressource, poids).
 
 Convention : une matrice X (scipy csr_matrix) a une ligne par étudiant et une colonne par
-ressource ; chaque case vaut log(1 + clics). Les fonctions renvoient des POSITIONS de colonnes
-(pas des id_site) : c'est à l'appelant de les retraduire en identifiants de ressources.
+ressource ; chaque case vaut transformation(somme des poids), log(1 + poids) par défaut. Les
+fonctions renvoient des POSITIONS de colonnes (pas des identifiants) : c'est à l'appelant de
+les retraduire en identifiants de ressources.
 """
 import numpy as np
 from scipy.sparse import csr_matrix, vstack
@@ -14,39 +17,44 @@ REVISION_SEEN_RATIO = 0.5     # mode révision : part de ressources DÉJÀ vues 
 EMPTY = np.array([], dtype=int)   # « liste vide » de positions
 
 
-def build_matrix(df, student_index, site_index):
-    """Construit la matrice creuse étudiants x ressources à partir des clics `df`
-    (colonnes : id_student, id_site, sum_click)."""
-    # 1) un étudiant clique parfois plusieurs jours sur la même ressource : on additionne
-    agg = df.groupby(["id_student", "id_site"], as_index=False)["sum_click"].sum()
+def build_matrix(df, student_index, item_index, transform=np.log1p):
+    """Construit la matrice creuse étudiants x ressources à partir des interactions `df`
+    (format standard : colonnes id_etudiant, id_ressource, poids).
+
+    `transform` : ce qu'on applique à la somme des poids d'un couple (étudiant, ressource).
+    Par défaut log(1 + poids) : 200 clics ne pèsent pas 200 fois plus que 1 clic. Pour des notes
+    déjà bornées (quiz sur 20, sur 100), on peut passer par exemple `lambda v: v / 20`.
+"""
+    # 1) un étudiant interagit parfois plusieurs jours avec la même ressource : on additionne
+    agg = df.groupby(["id_etudiant", "id_ressource"], as_index=False)["poids"].sum()
     # 2) identifiant -> position dans la matrice
-    rows = agg.id_student.map(student_index).values
-    cols = agg.id_site.map(site_index).values
-    # 3) log(1 + clics) : 200 clics ne pèsent pas 200 fois plus que 1 clic
-    vals = np.log1p(agg.sum_click.values)
-    return csr_matrix((vals, (rows, cols)), shape=(len(student_index), len(site_index)))
+    rows = agg.id_etudiant.map(student_index).values
+    cols = agg.id_ressource.map(item_index).values
+    # 3) mise à l'échelle des poids
+    vals = transform(agg.poids.values.astype(float))
+    return csr_matrix((vals, (rows, cols)), shape=(len(student_index), len(item_index)))
 
 
-def student_split(students, pres, share=0.20, seed_base=20261117):
-    """Partage REPRODUCTIBLE des étudiants d'une présentation en deux groupes disjoints,
+def student_split(students, periode, share=0.20, seed_base=20261117):
+    """Partage REPRODUCTIBLE des étudiants d'une période en deux groupes disjoints,
     chacun de `share` des étudiants : (validation, test).
 
     Le réglage de K et d'ALPHA se fait sur le premier groupe, la mesure publiée sur le second.
-    Les deux scripts appellent cette même fonction, pour qu'un étudiant ne serve jamais à la
-    fois à choisir un réglage et à le juger. La graine dépend de la présentation, donc le
+    La graine dépend de la période, donc le
     partage est le même à chaque lancement."""
-    rng = np.random.default_rng(seed_base + int.from_bytes(pres.encode(), "big") % 100000)
+    rng = np.random.default_rng(seed_base + int.from_bytes(str(periode).encode(), "big") % 100000)
     shuffled = [int(x) for x in rng.permutation(sorted(students))]
     n = int(len(shuffled) * share)
     return set(shuffled[:n]), set(shuffled[n:2 * n])
 
 
-def update_student_row(X, u, clicks):
-    """Copie de X dont la ligne de l'étudiant `u` est remplacée par ses clics actuels.
-    `clicks` : dictionnaire position de la ressource -> nombre de clics.
+def update_student_row(X, u, clicks, transform=np.log1p):
+    """Copie de X dont la ligne de l'étudiant `u` est remplacée par ses interactions actuelles.
+    `clicks` : dictionnaire position de la ressource -> poids (nombre de clics…).
+    `transform` : la même que pour build_matrix, pour rester à la même échelle.
     Sert à tenir compte des consultations faites pendant la session sans reconstruire X."""
     cols = np.array(sorted(clicks), dtype=int)
-    vals = np.log1p(np.array([clicks[c] for c in cols], dtype=float))     # même échelle que build_matrix
+    vals = transform(np.array([clicks[c] for c in cols], dtype=float))
     row = csr_matrix((vals, (np.zeros(len(cols), dtype=int), cols)), shape=(1, X.shape[1]))
     return vstack([X[:u], row, X[u + 1:]], format="csr")
 

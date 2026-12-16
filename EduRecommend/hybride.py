@@ -1,8 +1,11 @@
 """Modèle 3 : HYBRIDE = KNN user-based + caractéristiques personnelles de l'étudiant.
 
 Idée : deux étudiants se ressemblent s'ils consultent les mêmes ressources (comme dans
-knn_users.py) ET s'ils ont le même profil (tranche d'âge, région, indice de précarité,
-niveau d'études).
+knn_users.py) ET s'ils ont le même profil. Les caractéristiques du profil sont un PARAMÈTRE
+(`features`) : ce fichier ne sait pas lesquelles existent. Avec OULAD on lui passe
+donnees_oulad.CARACTERISTIQUES (tranche d'âge, région, indice de précarité, niveau d'études) ;
+sur d'autres données, d'autres colonnes ; et sans aucune caractéristique, le modèle se réduit
+au KNN user (similarité de clics seule).
 
     similarité hybride = ALPHA x similarité de clics + (1 - ALPHA) x similarité de profil
 
@@ -18,9 +21,9 @@ Cas particuliers (ALPHA est adapté automatiquement) :
 - étudiant SANS profil renseigné        : voisins choisis sur les clics seuls (= KNN user) ;
 - ni historique ni profil               : scores = None, listes vides (on n'invente rien).
 
-Fonctions à appeler :
-    fit_profiles(info, students)                    -> (P, columns) : profils encodés du pool
-    encode_profile(profile, columns)                -> vecteur du profil d'UN étudiant
+Fonctions à appeler (`features` = {colonne: poids}, ex. {"region": 1.0} ; None = aucune) :
+    fit_profiles(info, students, features)          -> (P, columns) : profils encodés du pool
+    encode_profile(profile, columns, features)      -> vecteur du profil d'UN étudiant
     hybrid_scores(u, X, pool_idx, P, p_u, k, alpha) -> vecteur de scores, ou None
     hybrid_discovery(u, X, scores, n_reco)          -> positions recommandées (jamais vues)
     hybrid_revision(u, X, scores, n_reco, ratio)    -> (positions déjà vues, positions nouvelles)
@@ -32,7 +35,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from reco_utils import (EMPTY, N_RECO, REVISION_SEEN_RATIO,
                         discovery_from_scores, revision_from_scores)
 
-__all__ = ["K", "K_COLD", "ALPHA", "FEATURES", "fit_profiles", "encode_profile",
+__all__ = ["K", "K_COLD", "ALPHA", "fit_profiles", "encode_profile",
            "hybrid_scores", "hybrid_discovery", "hybrid_revision"]
 
 # Les trois valeurs ci-dessous ont été réglées ensemble sur un jeu de VALIDATION séparé du
@@ -44,14 +47,6 @@ K_COLD = 400   # voisins quand il n'en a pas : les profils se ressemblent beauco
                # (80,0 % en validation contre 79,4 % à K = 50).
 ALPHA = 0.6    # poids des clics ; (1 - ALPHA) = poids du profil.
 
-# Caractéristiques utilisées (colonnes de studentInfo) et leur poids relatif.
-# Pour en ajouter une (ex. "gender"), il suffit d'ajouter une ligne ici.
-FEATURES = {
-    "age_band": 1.0,            # tranche d'âge
-    "region": 1.0,              # région
-    "imd_band": 1.0,            # indice de précarité (Index of Multiple Deprivation)
-    "highest_education": 1.0,   # niveau d'études à l'entrée
-}
 
 
 def _is_missing(value):
@@ -59,17 +54,22 @@ def _is_missing(value):
     return value is None or value != value or str(value).strip() == ""
 
 
-def fit_profiles(info, students, features=FEATURES):
+def fit_profiles(info, students, features=None):
     """Encode le profil des étudiants du pool en « one-hot » (une colonne par modalité).
 
-    `info`     : tableau indexé par id_student, une ligne par étudiant, colonnes = caractéristiques
+    `info`     : tableau indexé par id_etudiant, une ligne par étudiant, colonnes = caractéristiques
+                 (peut être vide, ou None)
     `students` : identifiants des étudiants du pool, DANS L'ORDRE de `pool_idx`
+    `features` : {caractéristique: poids} ; None ou {} = aucune caractéristique (P sans colonne)
     Retourne (P, columns) :
       P       : matrice creuse (étudiants du pool x modalités), 1 si l'étudiant a la modalité
       columns : dictionnaire (caractéristique, valeur) -> numéro de colonne dans P
     """
-    info = info.reindex(students)      # même ordre que le pool ; étudiant inconnu = ligne vide
+    features = features or {}
     columns, rows, cols = {}, [], []
+    if info is None or len(info) == 0 or not features:
+        return csr_matrix((len(students), 0)), columns
+    info = info.reindex(students)      # même ordre que le pool ; étudiant inconnu = ligne vide
     for feature in features:
         if feature not in info.columns:
             continue                   # caractéristique absente du fichier : on l'ignore
@@ -83,12 +83,15 @@ def fit_profiles(info, students, features=FEATURES):
     return P, columns
 
 
-def encode_profile(profile, columns, features=FEATURES):
+def encode_profile(profile, columns, features=None):
     """Vecteur du profil d'UN étudiant : le poids de la caractéristique dans la colonne de sa
     modalité, 0 ailleurs. `profile` = dictionnaire, ex. {"age_band": "0-35", "region": "Wales"}.
-    Une caractéristique non renseignée (ou une valeur inconnue du pool) est simplement ignorée."""
+    Une caractéristique non renseignée (ou une valeur inconnue du pool) est simplement ignorée.
+    `features` doit être celui passé à fit_profiles."""
     p = np.zeros(len(columns))
-    for feature, weight in features.items():
+    for feature, weight in (features or {}).items():
+        if profile is None:
+            break
         value = profile.get(feature)
         if _is_missing(value):
             continue

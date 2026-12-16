@@ -1,45 +1,222 @@
 {
   "protocole": "top 10, mode découverte ; avec historique : split temporel à 70 % ; sans historique : 1 étudiant sur 5 traité comme nouvel inscrit",
+  "parametres": {
+    "groupes": [
+      "BBB",
+      "DDD",
+      "FFF"
+    ],
+    "periodes": [
+      "2013B",
+      "2013J",
+      "2014B",
+      "2014J"
+    ],
+    "part_apprentissage": 0.7,
+    "n": 10,
+    "echantillon": 1500,
+    "part_nouveaux": 5,
+    "graine": 0,
+    "caracteristiques": [
+      "age_band",
+      "region",
+      "imd_band",
+      "highest_education"
+    ]
+  },
   "nb_etudiants": {
     "avec_historique": 6000,
     "sans_historique": 2734
   },
+  "score_global": {
+    "avec_historique": {
+      "S": {
+        "hybrid": 1.2317,
+        "knn": 1.2278,
+        "pop": 1.0
+      },
+      "IC95": {
+        "pop": [
+          1.0,
+          1.0
+        ],
+        "knn": [
+          1.2134,
+          1.2411
+        ],
+        "hybrid": [
+          1.2167,
+          1.2467
+        ]
+      },
+      "ecarts": [
+        {
+          "modeles": [
+            "hybrid",
+            "knn"
+          ],
+          "ecart": 0.0038,
+          "IC95": [
+            -0.0056,
+            0.013
+          ],
+          "part_tirages_favorables": 0.797,
+          "departageables": false
+        },
+        {
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.2317,
+          "IC95": [
+            0.2167,
+            0.2467
+          ],
+          "part_tirages_favorables": 1.0,
+          "departageables": true
+        }
+      ],
+      "ex_aequo": [
+        "hybrid",
+        "knn"
+      ],
+      "retenu": "knn",
+      "raison": "hybrid et knn ne sont pas départageables : l'intervalle de confiance de leur écart de score global contient 0. Le plus simple, knn, est retenu.",
+      "sensibilite": {
+        "bascule_des_poids": {
+          "hybrid-knn": {
+            "ndcg": 0.445,
+            "precision": 0.479,
+            "rappel": 0.302,
+            "hit": 0.532,
+            "couverture": 0.176
+          },
+          "hybrid-pop": {
+            "ndcg": null,
+            "precision": null,
+            "rappel": null,
+            "hit": null,
+            "couverture": null
+          }
+        },
+        "part_victoires_poids_aleatoires": {
+          "pop": 0.0,
+          "knn": 0.364,
+          "hybrid": 0.636
+        }
+      },
+      "parametres": {
+        "poids": {
+          "ndcg": 0.4,
+          "precision": 0.15,
+          "rappel": 0.15,
+          "hit": 0.1,
+          "couverture": 0.2
+        },
+        "normalisation": "par le modèle pop",
+        "n_bootstrap": 2000
+      }
+    },
+    "sans_historique": {
+      "S": {
+        "hybrid": 1.083,
+        "pop": 1.0
+      },
+      "IC95": {
+        "pop": [
+          1.0,
+          1.0
+        ],
+        "hybrid": [
+          1.0759,
+          1.0841
+        ]
+      },
+      "ecarts": [
+        {
+          "modeles": [
+            "hybrid",
+            "pop"
+          ],
+          "ecart": 0.083,
+          "IC95": [
+            0.0759,
+            0.0841
+          ],
+          "part_tirages_favorables": 1.0,
+          "departageables": true
+        }
+      ],
+      "ex_aequo": [
+        "hybrid"
+      ],
+      "retenu": "hybrid",
+      "raison": "hybrid a le meilleur score global, et son avance dépasse la marge d'erreur.",
+      "sensibilite": {
+        "bascule_des_poids": {
+          "hybrid-pop": {
+            "ndcg": null,
+            "precision": null,
+            "rappel": null,
+            "hit": 1.0,
+            "couverture": null
+          }
+        },
+        "part_victoires_poids_aleatoires": {
+          "pop": 0.0,
+          "hybrid": 1.0
+        }
+      },
+      "parametres": {
+        "poids": {
+          "ndcg": 0.4,
+          "precision": 0.15,
+          "rappel": 0.15,
+          "hit": 0.1,
+          "couverture": 0.2
+        },
+        "normalisation": "par le modèle pop",
+        "n_bootstrap": 2000
+      }
+    }
+  },
   "avec_historique": {
     "pop": {
+      "ndcg": 0.1507,
       "precision": 0.1298,
       "rappel": 0.1177,
       "hit": 0.6453,
-      "ndcg": 0.1507,
       "couverture": 0.2224
     },
     "knn": {
+      "ndcg": 0.2019,
       "precision": 0.1581,
       "rappel": 0.1486,
       "hit": 0.7513,
-      "ndcg": 0.2019,
       "couverture": 0.2263
     },
     "hybrid": {
+      "ndcg": 0.1949,
       "precision": 0.1573,
       "rappel": 0.1466,
       "hit": 0.7487,
-      "ndcg": 0.1949,
       "couverture": 0.2558
     }
   },
   "sans_historique": {
     "pop": {
+      "ndcg": 0.8593,
       "precision": 0.8053,
       "rappel": 0.3132,
       "hit": 0.9956,
-      "ndcg": 0.8593,
       "couverture": 0.0239
     },
     "hybrid": {
+      "ndcg": 0.8599,
       "precision": 0.8059,
       "rappel": 0.314,
       "hit": 0.9956,
-      "ndcg": 0.8599,
       "couverture": 0.0337
     }
   },

@@ -1,0 +1,9 @@
+{
+  "mode": "dossier",
+  "serveur": "smtp.gmail.com",
+  "port": 587,
+  "expediteur": "A_REMPLIR",
+  "mot_de_passe": "A_REMPLIR",
+  "nom_expediteur": "EduRecommend",
+  "dossier": "courrier"
+}
